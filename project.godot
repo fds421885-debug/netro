@@ -19,6 +19,15 @@ config/icon="res://icon.svg"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[file_customization]
+
+folder_colors={
+"res://asset/": "yellow",
+"res://asset/kenney_car-kit/": "blue",
+"res://asset/kenney_racing-kit/": "purple",
+"res://script/": "green"
+}
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
