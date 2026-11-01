@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://5vbw6lhqj41p"
+path="res://.godot/imported/roadStraight.obj-dbf7d80d12d6aa55b1da7263ab356682.mesh"
+
+[deps]
+
+files=["res://.godot/imported/roadStraight.obj-dbf7d80d12d6aa55b1da7263ab356682.mesh"]
+
+source_file="res://kenney_racing-kit/Models/OBJ format/roadStraight.obj"
+dest_files=["res://.godot/imported/roadStraight.obj-dbf7d80d12d6aa55b1da7263ab356682.mesh", "res://.godot/imported/roadStraight.obj-dbf7d80d12d6aa55b1da7263ab356682.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
