@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://dwqdgq7pslxkd"]
+
+[ext_resource type="PackedScene" uid="uid://bpdg5q2h08hrk" path="res://scence/car.tscn" id="1_unsxm"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gai4b"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_wr1sw"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_gyc6d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g7b7a"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gyc6d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6qx4q"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hqkgv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xrv66"]
+
+[node name="Node3D" type="Node3D" unique_id=1826425752]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1173001055]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=130338396]
+transform = Transform3D(100000, 0, 0, 0, 0.1, 0, 0, 0, 100000, 0, 0, 0)
+top_level = true
+shape = SubResource("BoxShape3D_gai4b")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=1918222888]
+transform = Transform3D(100, 0, 0, 0, 0.1, 0, 0, 0, 100, 0, 0, 0)
+mesh = SubResource("BoxMesh_wr1sw")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="StaticBody3D" unique_id=758057124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 0)
+mesh = SubResource("BoxMesh_gyc6d")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D/MeshInstance3D2" unique_id=292887390]
+shape = SubResource("BoxShape3D_g7b7a")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="StaticBody3D" unique_id=276238678]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 12.219805)
+mesh = SubResource("BoxMesh_gyc6d")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D/MeshInstance3D3" unique_id=299576858]
+shape = SubResource("BoxShape3D_gyc6d")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="StaticBody3D" unique_id=797950050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.040775, 1, 12.219805)
+mesh = SubResource("BoxMesh_gyc6d")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D/MeshInstance3D4" unique_id=565091924]
+shape = SubResource("BoxShape3D_6qx4q")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="StaticBody3D" unique_id=39676039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8054276, 1, -10.831898)
+mesh = SubResource("BoxMesh_gyc6d")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D/MeshInstance3D5" unique_id=935283629]
+shape = SubResource("BoxShape3D_hqkgv")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="StaticBody3D" unique_id=569560973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.994574, 1, -10.831898)
+mesh = SubResource("BoxMesh_gyc6d")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D/MeshInstance3D6" unique_id=322751030]
+shape = SubResource("BoxShape3D_xrv66")
+
+[node name="car" parent="." unique_id=202158835 instance=ExtResource("1_unsxm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.488266, 0)

@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="learning-for godot"
+run/main_scene="uid://dwqdgq7pslxkd"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
@@ -27,6 +28,10 @@ folder_colors={
 "res://asset/kenney_racing-kit/": "purple",
 "res://script/": "green"
 }
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
 
 [physics]
 
