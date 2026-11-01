@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="learning-for godot"
-run/main_scene="uid://dwqdgq7pslxkd"
+run/main_scene="uid://denih4eggc4et"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
