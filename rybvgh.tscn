@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://denih4eggc4et"]
+
+[ext_resource type="PackedScene" uid="uid://34vo5g5s7mwr" path="res://asset/kenney_racing-kit/Models/FBX format/roadRampLong.fbx" id="1_j3alc"]
+[ext_resource type="PackedScene" uid="uid://cnxu5v85nt5ah" path="res://asset/kenney_racing-kit/Models/FBX format/roadCornerLarge.fbx" id="2_2ru8h"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gyc6d"]
+size = Vector3(49.899, 3, 141.063)
+
+[node name="noodhgvj" type="Node3D" unique_id=1336986481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.6421928)
+
+[node name="roadRampLong" parent="." unique_id=952623234 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.43141, 7.8120813, -14.050406)
+
+[node name="roadRampLong3" parent="." unique_id=1367501349 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.3583183, 8.320398, -34.23136)
+
+[node name="roadRampLong2" parent="." unique_id=947234396 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.469681, 7.4166374, 1.7322912)
+
+[node name="roadRampLong4" parent="." unique_id=1879851998 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.219409, 9.253722, -65.255035)
+top_level = true
+
+[node name="roadRampLong5" parent="." unique_id=1447638459 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.127433, 9.729214, -84.204124)
+top_level = true
+
+[node name="roadRampLong6" parent="." unique_id=1845547887 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.2827625, 8.791956, -49.029953)
+top_level = true
+
+[node name="roadRampLong7" parent="." unique_id=1426012127 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.386013, 7.8120813, -14.050406)
+
+[node name="roadRampLong8" parent="." unique_id=1261370045 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.312923, 8.320398, -34.23136)
+
+[node name="roadRampLong9" parent="." unique_id=1979619273 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.424282, 7.4166374, 1.7322912)
+
+[node name="roadRampLong10" parent="." unique_id=1345816011 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.174015, 9.253722, -65.255035)
+top_level = true
+
+[node name="roadRampLong11" parent="." unique_id=209004275 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.082035, 9.729214, -84.204124)
+top_level = true
+
+[node name="roadRampLong12" parent="." unique_id=1797126805 instance=ExtResource("1_j3alc")]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.237362, 8.791956, -49.029953)
+top_level = true
+
+[node name="roadCornerLarge" parent="." unique_id=467725631 instance=ExtResource("2_2ru8h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.530064, 5.119151, 24.802933)
+top_level = true
+
+[node name="roadCornerLarge2" parent="." unique_id=1630402547 instance=ExtResource("2_2ru8h")]
+transform = Transform3D(-0.016970307, 0, -0.999856, 0, 1, 0, 0.999856, 0, -0.016970307, -15.812689, 5.159754, 47.942833)
+top_level = true
+
+[node name="roadCornerLarge3" parent="." unique_id=1456986258 instance=ExtResource("2_2ru8h")]
+transform = Transform3D(-0.99989736, 0, 0.01432766, 0, 1, 0, -0.01432766, 0, -0.99989736, -38.177856, 8.017999, -70.949356)
+top_level = true
+
+[node name="roadCornerLarge4" parent="." unique_id=1965258607 instance=ExtResource("2_2ru8h")]
+transform = Transform3D(0.031294167, 0, 0.9995102, 0, 1, 0, -0.9995102, 0, 0.031294167, -28.62806, 7.9713163, -93.95389)
+top_level = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1333652256]
+transform = Transform3D(1.3360193, 0, 0, 0, 1.5202017, 0, 0, 0, 1.4637537, -24.449707, 0.88672256, -18.018318)
+shape = SubResource("BoxShape3D_gyc6d")
