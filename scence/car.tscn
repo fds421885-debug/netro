@@ -197,7 +197,7 @@ shadow_mesh = SubResource("ArrayMesh_qgjw2")
 
 [node name="car" type="CharacterBody3D" unique_id=202158835 node_paths=PackedStringArray("body", "front_left_wheel", "front_right_wheel", "rear_left_wheel", "rear_right_wheel")]
 script = ExtResource("1_ew67k")
-body = NodePath("race-future")
+body = NodePath("race-future/race-future")
 front_left_wheel = NodePath("race-future/race-future/wheel-front-left")
 front_right_wheel = NodePath("race-future/race-future/wheel-front-right")
 rear_left_wheel = NodePath("race-future/race-future/wheel-back-left")
