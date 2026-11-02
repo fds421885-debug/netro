@@ -6,6 +6,7 @@ extends Camera3D
 @export var look_height := 0.8            # نقطة النظر فوق العربية
 @export var look_ahead := 3.0             # النظر قدام العربية شوية (يخليها تظهر أحسن في اللفات)
 @export var position_smooth := 10.0
+@export var vertical_smooth := 5.0        # نعومة الحركة الرأسية (تمنع ارتجاج الكاميرا في القفز والطلعات)
 @export var rotation_smooth := 7.0
 @export_range(0.0, 1.0) var normal_velocity_follow := 0.1   # تتبع اتجاه الحركة في القيادة العادية
 @export_range(0.0, 1.0) var drift_velocity_follow := 0.5    # تتبعه وقت التفحيط (يبين جنب العربية)
@@ -15,6 +16,7 @@ extends Camera3D
 
 var _dir: Vector3 = Vector3.FORWARD
 var _shake: float = 0.0
+var _shake_t: float = 0.0
 
 
 func _ready() -> void:
@@ -54,16 +56,23 @@ func _physics_process(delta: float) -> void:
 	_dir = _dir.normalized()
 
 	var desired: Vector3 = car.global_position - _dir * distance + Vector3.UP * height
-	global_position = global_position.lerp(desired, 1.0 - exp(-position_smooth * delta))
+	var t: float = 1.0 - exp(-position_smooth * delta)
+	var ty: float = 1.0 - exp(-vertical_smooth * delta)
+	global_position = Vector3(
+		lerpf(global_position.x, desired.x, t),
+		lerpf(global_position.y, desired.y, ty),
+		lerpf(global_position.z, desired.z, t))
 	look_at(car.global_position + Vector3.UP * look_height + _dir * look_ahead, Vector3.UP)
 
 	var ratio: float = clampf(absf(car_speed) / maxf(car_max_speed, 0.001), 0.0, 1.3)
 	fov = lerpf(fov, base_fov + speed_fov * ratio, 0.08)
 
 	# اهتزاز عند الهبوط
-	_shake = move_toward(_shake, 0.0, 2.5 * delta)
-	h_offset = randf_range(-1.0, 1.0) * _shake * shake_strength
-	v_offset = randf_range(-1.0, 1.0) * _shake * shake_strength
+	_shake = move_toward(_shake, 0.0, 1.4 * delta)
+	_shake_t += delta * 26.0
+	var amp: float = _shake * _shake * shake_strength
+	v_offset = sin(_shake_t) * amp
+	h_offset = sin(_shake_t * 0.73 + 1.3) * amp * 0.6
 
 
 func _on_car_landed(impact: float) -> void:

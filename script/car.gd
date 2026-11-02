@@ -100,21 +100,36 @@ var state: State = State.OFF
 
 @export_group("Suspension & Landing")
 @export var susp_ray_up := 0.5           # الشعاع بيبدأ من فوق الكفر بالمسافة دي
-@export var susp_max_droop := 0.3        # أقصى نزول للكفر لتحت وقت الطيران (متر)
-@export var susp_max_compress := 0.2     # أقصى طلوع للكفر لفوق على المطبات (متر)
+@export var susp_max_droop := 0.15       # أقصى نزول للكفر لتحت وقت الطيران (متر)
+@export var wheel_suspension := true     # اقفلها (false) لو عايز تتأكد إن مشكلة الكفرات من التعليق
+@export var susp_max_compress := 0.05    # أقصى طلوع للكفر لفوق (متر). لو لسه بيدخل في الهيكل خليه 0
 @export var susp_spring := 140.0         # قوة النابض
 @export var susp_damper := 14.0          # التخميد (أقل = ارتداد أكتر)
-@export var susp_land_kick := 0.15       # قوة انضغاط الكفرات عند الهبوط
+@export var susp_land_kick := 0.04       # قوة انضغاط الكفرات عند الهبوط
 @export var body_tilt_follow := 10.0     # سرعة ميل الهيكل مع الأرض
 @export var air_pitch_factor := 0.6      # ميل مقدمة العربية مع مسار القفزة
 @export var air_control := 0.25          # قدرة اللف وهي في الهواء
-@export var step_height := 0.3           # يعدي الحجارة الأقل من الارتفاع ده (0 = إلغاء)
+@export var step_height := 0.3           # العربية تطلع فوق الحجارة والحواف الأقل من الارتفاع ده (0 = إلغاء)
 @export var landing_min_impact := 6.0    # أقل قوة هبوط تفقدها التوازن
 @export var landing_slip_time := 1.0     # مدة فقدان التوازن (ثانية)
 @export var landing_grip_min := 0.25     # أقل جريب بعد الهبوط
 @export var landing_wobble := 1.2        # قوة الترنح
 @export var wobble_decay := 2.0          # سرعة زوال الترنح
 @export var wobble_counter := 3.0        # سرعة زواله لو اللاعب عدّل العربية
+@export var landing_drift_time := 3.0    # بعد الهبوط القوي: أي لفة يمين أو يسار تفحّط تلقائي لمدة (ثانية)
+@export var air_grace := 0.12            # مهلة قبل ما تتحسب العربية في الهواء (تمنع اعتبار الطلعة نطة)
+
+@export_group("Weight Transfer")
+@export var speed_squat := 0.06          # العربية بتنزل بالقدر ده (متر) عند أقصى سرعة وترفع لما تبطّئ
+@export var pitch_gain := 0.07           # نغزة المقدمة عند الفرملة، وميل المقدمة لفوق عند التسارع
+@export var roll_gain := 0.08            # ميل الهيكل عند اللف والتفحيط
+@export var body_spring := 110.0         # سرعة استجابة الهيكل
+@export var body_damper := 11.0          # ارتداده (أقل = ارتداد أكتر)
+@export var body_dyn_limit := 0.08         # أقصى نزول للهيكل من السرعة والارتداد (متر). الكفرات بتنزل معاه ومش بتدخل فيه
+@export var accel_norm := 25.0           # التسارع اللي يعتبر "كامل" (م/ث²)
+@export var lat_norm := 30.0             # التسارع الجانبي اللي يعتبر "كامل"
+@export var susp_long_transfer := 0.03   # انتقال الحمل بين الكفرات الأمامية والخلفية (متر)
+@export var susp_lat_transfer := 0.04    # انتقال الحمل بين كفرات اليمين واليسار (متر)
 
 # ---------------- متغيرات داخلية ----------------
 const MOUSE_ID := -1000
@@ -163,13 +178,28 @@ var surface_top := 1.0
 var slope_accel := 0.0
 
 var _grounded := false
-var _hop_timer := 0.0
+var _air_time := 0.0
+var _step_cooldown := 0.0
+var _auto_drift_timer := 0.0
+var drift_auto := false
 var _landing_timer := 0.0
 var _landing_total := 1.0
 var _wobble_vel := 0.0
 var _ground_up := Vector3.UP
 var _tilt_up := Vector3.UP
-var _body_roll := 0.0
+var _prev_forward_speed := 0.0
+var _prev_yaw := 0.0
+var _a_long := 0.0
+var _a_lat := 0.0
+var _a_long_n := 0.0
+var _a_lat_n := 0.0
+var _pitch_pos := 0.0
+var _pitch_vel := 0.0
+var _roll_pos := 0.0
+var _roll_vel := 0.0
+var _squat := 0.0
+var _body_drop := 0.0
+var _step_offset := 0.0
 var _body_base := Basis.IDENTITY
 var _body_base_origin := Vector3.ZERO
 var _bounce_pos := 0.0
@@ -203,12 +233,21 @@ func _setup_wheels() -> void:
 	for item in list:
 		var node: Node3D = item[0]
 		if node != null:
+			var rest_local := to_local(node.global_position)
+			var fwd_local := Vector3(0.0, 0.0, 1.0) if invert_direction else Vector3(0.0, 0.0, -1.0)
+			var right_local := fwd_local.cross(Vector3.UP)
+			var fs := signf(rest_local.dot(fwd_local))
+			if fs == 0.0:
+				fs = 1.0 if item[1] else -1.0
+			var ss := signf(rest_local.dot(right_local))
 			_wheels.append({
 				"node": node,
 				"base": node.transform.basis,
 				"origin": node.transform.origin,
-				"rest_local": to_local(node.global_position),
+				"rest_local": rest_local,
 				"front": item[1],
+				"fs": fs,
+				"ss": ss,
 				"pos": 0.0,
 				"vel": 0.0,
 				"rest_dist": -1.0,
@@ -293,7 +332,8 @@ func _side_of(pos: Vector2) -> int:
 #  الحلقة الرئيسية
 # =====================================================
 func _physics_process(delta: float) -> void:
-	_hop_timer = maxf(_hop_timer - delta, 0.0)
+	_step_cooldown = maxf(_step_cooldown - delta, 0.0)
+	_auto_drift_timer = maxf(_auto_drift_timer - delta, 0.0)
 	_landing_timer = maxf(_landing_timer - delta, 0.0)
 	_read_input(delta)
 	slope_accel = _compute_slope_accel()
@@ -302,6 +342,7 @@ func _physics_process(delta: float) -> void:
 	_update_steering(delta)
 	_update_velocity(delta)
 	_update_surface()
+	_update_dynamics(delta)
 	_update_suspension(delta)
 	_update_visuals(delta)
 
@@ -325,7 +366,7 @@ func _read_input(delta: float) -> void:
 			single_dir = dir
 			single_time = 0.0
 		single_time += delta
-		if single_time >= single_confirm_time:
+		if single_time >= single_confirm_time or _auto_drift_timer > 0.0:
 			confirmed_dir = single_dir
 		both_time = 0.0
 	elif both:
@@ -344,7 +385,9 @@ func _read_input(delta: float) -> void:
 	# ولو السرعة قليلة ومينفعش تفحيط، الإمساك بالاتنين فرملة عادية.
 	var can_drift_speed := speed > drift_min_speed * (0.6 if drifting else 1.0)
 	braking = both and both_time >= brake_hold_time and (confirmed_dir == 0 or not can_drift_speed)
-	drift_requested = both and (confirmed_dir != 0 or braking)
+	# بعد الهبوط القوي: أي لفة بإصبع واحد تفحّط تلقائي (من غير الإصبع التاني)
+	drift_auto = _auto_drift_timer > 0.0 and left_down != right_down
+	drift_requested = (both and (confirmed_dir != 0 or braking)) or drift_auto
 
 
 # ---------------- السرعة ----------------
@@ -407,13 +450,15 @@ func _update_speed(delta: float) -> void:
 # ---------------- التفحيط ----------------
 func _update_drift(delta: float) -> void:
 	var min_s := drift_min_speed * (0.6 if drifting else 1.0)
+	if drift_auto:
+		min_s *= 0.5
 	var can := drift_requested and speed > min_s and not reverse_mode
 	var target := 1.0 if can else 0.0
 	var rate := drift_in_rate if target > drift_amount else drift_out_rate
 	drift_amount = move_toward(drift_amount, target, rate * delta)
 
 	# شحن التفحيط: بيزيد طول ما ماسك الاتجاه، ويوصل لدرجة 1 و2 و3
-	if drifting and can and confirmed_dir != 0:
+	if drifting and can and confirmed_dir != 0 and not drift_auto:
 		drift_time += delta
 		var lvl := 0
 		for i in level_times.size():
@@ -472,7 +517,7 @@ func _update_steering(delta: float) -> void:
 	var rate := steer_in_rate if target != 0.0 else steer_out_rate
 	steer_value = move_toward(steer_value, target, rate * delta)
 
-	var speed_factor := clampf(absf(speed) / min_speed_for_turn, 0.0, 1.0) * (1.0 if _grounded else air_control)
+	var speed_factor := clampf(absf(speed) / min_speed_for_turn, 0.0, 1.0) * (air_control if _in_air() else 1.0)
 	var ratio := clampf(absf(speed) / max_speed, 0.0, 1.0)
 	var rate_turn := turn_speed * lerpf(1.0, high_speed_turn, ratio)
 	rate_turn *= lerpf(1.0, drift_turn_mult, drift_amount)
@@ -494,7 +539,7 @@ func _update_steering(delta: float) -> void:
 
 # ---------------- الحركة الفعلية ----------------
 func _update_velocity(delta: float) -> void:
-	var on_floor := is_on_floor() and _hop_timer <= 0.0
+	var on_floor := is_on_floor()
 	var n := get_floor_normal() if on_floor else Vector3.UP
 
 	# اتجاه العربية على مستوى الأرض نفسه، فبيتبع الطلعة والنزلة بدل ما يخبط فيها
@@ -509,7 +554,7 @@ func _update_velocity(delta: float) -> void:
 	var lat_v := v_t.dot(right)              # الحركة الجانبية (الانزلاق)
 
 	# في الهواء الكفرات مش لامسة الأرض، فمفيش تسارع ولا تمسّك
-	var air_k := 1.0 if on_floor else 0.05
+	var air_k := 0.05 if _in_air() else 1.0
 	long_v = lerpf(long_v, speed, (1.0 - exp(-long_response * delta)) * air_k)
 
 	# الانزلاق الجانبي المطلوب = زاوية التفحيط (اللف يمين => الانزلاق ناحية اليسار)
@@ -546,8 +591,12 @@ func _update_velocity(delta: float) -> void:
 	move_and_slide()
 
 	var now_grounded := is_on_floor()
-	if now_grounded and not _grounded:
-		_on_landed(maxf(-vy_before, 0.0))
+	if now_grounded:
+		if _air_time > air_grace:
+			_on_landed(maxf(-vy_before, 0.0))
+		_air_time = 0.0
+	else:
+		_air_time += delta
 	_grounded = now_grounded
 
 	forward_speed = velocity.dot(fwd)
@@ -558,7 +607,7 @@ func _update_velocity(delta: float) -> void:
 		var cn := c.get_normal()
 		var move_dir := fwd_h * signf(speed)
 		if cn.y < 0.3 and cn.dot(move_dir) < -0.5:
-			if not _try_step_hop(move_dir):
+			if not _try_step_up(move_dir):
 				speed = lerpf(speed, forward_speed, 0.3)
 			break
 
@@ -606,20 +655,78 @@ func _update_surface() -> void:
 
 
 # ---------------- التعليق (Suspension) والهبوط ----------------
+func _dyn_lower() -> float:
+	# مجموع نزول الهيكل الديناميكي (سرعة + ارتداد + طلوع حجر) محدود بحدود حركة الكفرات
+	return clampf(_squat - _bounce_pos + _step_offset, -0.05, body_dyn_limit)
+
+
+func _in_air() -> bool:
+	return _air_time > air_grace
+
+
+func _update_dynamics(delta: float) -> void:
+	var dt := maxf(delta, 0.0001)
+	var grounded_k := 0.0 if _in_air() else 1.0
+
+	# التسارع الطولي من تغيّر السرعة الفعلية (بيحس بالفرملة والتسارع)
+	var a := (forward_speed - _prev_forward_speed) / dt
+	_prev_forward_speed = forward_speed
+	_a_long = lerpf(_a_long, a, 1.0 - exp(-14.0 * delta))
+
+	# التسارع الجانبي من معدل الدوران × السرعة (موجب = لف يمين)
+	var fwd_h := get_forward()
+	var yaw := atan2(fwd_h.x, fwd_h.z)
+	var dyaw := wrapf(yaw - _prev_yaw, -PI, PI)
+	_prev_yaw = yaw
+	var a_lat := (-dyaw / dt) * forward_speed
+	_a_lat = lerpf(_a_lat, a_lat, 1.0 - exp(-10.0 * delta))
+
+	_a_long_n = clampf(_a_long / accel_norm, -1.5, 1.5) * grounded_k
+	_a_lat_n = clampf(_a_lat / lat_norm, -1.5, 1.5) * (1.0 + drift_amount * 0.8) * grounded_k
+
+	# الهيكل على نابض: نغزة سريعة عند الفرملة وارتداد خفيف (موجب = المقدمة لفوق)
+	var pitch_t := _a_long_n * pitch_gain
+	_pitch_vel += (body_spring * (pitch_t - _pitch_pos) - body_damper * _pitch_vel) * delta
+	_pitch_pos += _pitch_vel * delta
+
+	# ميل الهيكل ناحية الخارج وقت اللف والتفحيط
+	var roll_t := -_a_lat_n * roll_gain
+	_roll_vel += (body_spring * (roll_t - _roll_pos) - body_damper * _roll_vel) * delta
+	_roll_pos += _roll_vel * delta
+
+
 func _update_suspension(delta: float) -> void:
 	if _wheels.is_empty():
 		return
 
 	var space := get_world_3d().direct_space_state
+	var air := _in_air()
 	var calibrate := _grounded and get_floor_normal().y > 0.99
+	var still := calibrate and absf(forward_speed) < 0.3 and absf(_bounce_pos) < 0.01 and _step_offset < 0.01
 	var all_hit := true
+	var known := _dyn_lower()                           # نزول الهيكل المقصود (سرعة / ارتداد / طلوع حجر)
+	var excess_sum := 0.0
+	var excess_n := 0
 
 	for w in _wheels:
-		var anchor: Vector3 = global_transform * w["rest_local"]
-		var from := anchor + Vector3.UP * susp_ray_up
+		var node: Node3D = w["node"]
+		var parent := node.get_parent() as Node3D
+		var origin: Vector3 = w["origin"]
+		var anchor: Vector3
+		var down := Vector3.DOWN
+		if parent != null:
+			# الشعاع بيطلع من مكان الكفر على الهيكل نفسه وبيتجه لتحت بمحور الهيكل،
+			# فالطلعة والنزلة ما بتتحسبش مسافة زيادة (يعني ما بيتفتحش الكفر)
+			anchor = parent.global_transform * origin
+			down = -parent.global_transform.basis.y.normalized()
+		else:
+			var rl: Vector3 = w["rest_local"]
+			anchor = global_transform * rl
+
+		var from := anchor - down * susp_ray_up
 		var rest: float = w["rest_dist"]
 		var reach := susp_ray_up + maxf(rest, wheel_radius) + susp_max_droop
-		var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * reach)
+		var query := PhysicsRayQueryParameters3D.create(from, from + down * reach)
 		query.exclude = [get_rid()]
 		var result := space.intersect_ray(query)
 
@@ -635,8 +742,18 @@ func _update_suspension(delta: float) -> void:
 			if rest < 0.0 and calibrate:
 				rest = dist
 				w["rest_dist"] = dist
+			elif still and rest >= 0.0:
+				rest = lerpf(rest, dist, 0.1)       # تصحيح تلقائي لوضع الكفر الطبيعي وهي واقفة
+				w["rest_dist"] = rest
 			if rest >= 0.0:
-				target = clampf(rest - dist, -susp_max_droop, susp_max_compress)
+				# انتقال الحمل: الفرملة تنزّل المقدمة، والتسارع ينزّل المؤخرة، واللف ينزّل الجنب الخارجي
+				var transfer := 0.0
+				if not air:
+					transfer = -_a_long_n * float(w["fs"]) * susp_long_transfer \
+						- float(w["ss"]) * _a_lat_n * susp_lat_transfer
+				target = clampf(rest - dist - known + transfer, -susp_max_droop, susp_max_compress)
+				excess_sum += dist - rest + known
+				excess_n += 1
 			else:
 				target = 0.0
 
@@ -654,8 +771,19 @@ func _update_suspension(delta: float) -> void:
 		w["pos"] = pos
 		w["vel"] = vel
 
+	# على الطلعات الهيكل بينزل شوية عشان الكفرات تفضل لامسة الأرض بدل ما تتفتح
+	if air:
+		_body_drop = lerpf(_body_drop, 0.0, 1.0 - exp(-6.0 * delta))
+	elif still:
+		_body_drop = lerpf(_body_drop, 0.0, 0.1)
+	elif excess_n >= 3:
+		var mean_excess := excess_sum / float(excess_n)
+		_body_drop = clampf(_body_drop + mean_excess * (1.0 - exp(-8.0 * delta)), 0.0, 0.6)
+
 	# ميل الأرض تحت العربية من نقاط تلامس الكفرات الأربعة
-	if _grounded:
+	if air:
+		_ground_up = Vector3.UP
+	elif _grounded:
 		var up := get_floor_normal()
 		if _wheels.size() == 4 and all_hit:
 			var d1: Vector3 = Vector3(_wheels[0]["point"]) - Vector3(_wheels[3]["point"])
@@ -668,8 +796,6 @@ func _update_suspension(delta: float) -> void:
 				if nn.angle_to(Vector3.UP) < deg_to_rad(40.0):
 					up = nn
 		_ground_up = up
-	else:
-		_ground_up = Vector3.UP
 
 
 func _on_landed(impact: float) -> void:
@@ -677,7 +803,7 @@ func _on_landed(impact: float) -> void:
 
 	# الكفرات تنضغط لفوق عند الهبوط وبعدين ترتد
 	for w in _wheels:
-		w["vel"] = float(w["vel"]) + impact * susp_land_kick
+		w["vel"] = float(w["vel"]) + clampf(impact * susp_land_kick, 0.0, 1.0)
 	_bounce_vel -= impact * 0.05
 
 	# هبوط قوي = العربية تفقد التوازن وتترنح لفترة بسيطة
@@ -685,6 +811,7 @@ func _on_landed(impact: float) -> void:
 		var k := clampf(impact / 15.0, 0.4, 1.5)
 		_landing_total = landing_slip_time * k
 		_landing_timer = _landing_total
+		_auto_drift_timer = landing_drift_time
 		var dir := signf(steer_value)
 		if absf(steer_value) < 0.2:
 			dir = 1.0 if randf() < 0.5 else -1.0
@@ -698,16 +825,18 @@ func _landing_grip() -> float:
 	return lerpf(1.0, landing_grip_min, smoothstep(0.0, 1.0, t))
 
 
-func _try_step_hop(move_dir: Vector3) -> bool:
-	# حجر أو مطب قصير قدام العربية: نطّة صغيرة تعدّيه بدل ما توقف
-	if step_height <= 0.0 or _hop_timer > 0.0 or not _grounded or absf(speed) < 3.0:
+func _try_step_up(move_dir: Vector3) -> bool:
+	# حجر أو حافة قصيرة قدام العربية: تطلع فوقها بنعومة بدل ما توقف (وبدون ما تتحسب نطة)
+	if step_height <= 0.0 or _step_cooldown > 0.0 or not _grounded or absf(speed) < 2.0:
 		return false
 	var from := global_transform
 	from.origin.y += step_height
-	if test_move(from, move_dir * 0.5):
-		return false                                   # أعلى من اللي تعديه: حيطة حقيقية
-	velocity = move_dir * absf(speed) + Vector3.UP * sqrt(2.0 * gravity * (step_height + 0.1))
-	_hop_timer = 0.25
+	if test_move(from, move_dir * 0.6):
+		return false                                   # أعلى من اللي تقدر تطلعه: حيطة حقيقية
+	global_position.y += step_height
+	velocity = move_dir * absf(speed)
+	_step_offset = step_height                         # الشكل بيطلع تدريجي مش قفزة
+	_step_cooldown = 0.12
 	return true
 
 
@@ -721,30 +850,37 @@ func _update_body(delta: float) -> void:
 	if body == null:
 		return
 
+	var fwd_h := get_forward()
+	var right := fwd_h.cross(Vector3.UP)
+	var air := _in_air()
+
 	# اتجاه "فوق" المطلوب للهيكل: ماشي مع الأرض، أو مع مسار القفزة في الهواء
 	var target_up := _ground_up
 	var follow := body_tilt_follow
-	if not _grounded:
+	if air:
 		var hs := Vector2(velocity.x, velocity.z).length()
 		var air_pitch := clampf(atan2(velocity.y, maxf(hs, 1.0)), -0.7, 0.7) * air_pitch_factor
-		var right := get_forward().cross(Vector3.UP)
 		target_up = Vector3.UP.rotated(right, air_pitch)
 		follow = body_tilt_follow * 0.4
 
-	_tilt_up = _tilt_up.slerp(target_up, 1.0 - exp(-follow * delta)).normalized()
+	# نغزة الفرملة / رفعة التسارع + ميل اللف
+	target_up = target_up.rotated(right, _pitch_pos).rotated(fwd_h, _roll_pos)
+
+	_tilt_up = _tilt_up.slerp(target_up.normalized(), 1.0 - exp(-follow * delta)).normalized()
 	var local_up := (global_transform.basis.inverse() * _tilt_up).normalized()
 	var tilt := Quaternion(Vector3.UP, local_up)
+	body.transform.basis = Basis(tilt) * _body_base
 
-	var ratio := clampf(absf(speed) / max_speed, 0.0, 1.0)
-	var roll_target := -steer_value * steer_sign * 0.07 * ratio * (1.0 + drift_amount)
-	_body_roll = lerpf(_body_roll, roll_target, 8.0 * delta)
-
-	body.transform.basis = Basis(tilt) * Basis(Vector3(0.0, 0.0, 1.0), _body_roll) * _body_base
+	# العربية بتنزل كل ما زادت السرعة، وبترفع لما تبطّئ
+	var ratio := clampf(absf(forward_speed) / max_speed, 0.0, 1.3)
+	_squat = lerpf(_squat, ratio * speed_squat, 1.0 - exp(-3.0 * delta))
+	_step_offset = lerpf(_step_offset, 0.0, 1.0 - exp(-10.0 * delta))
 
 	# ارتداد الهيكل عند الهبوط
 	_bounce_vel += (-90.0 * _bounce_pos - 9.0 * _bounce_vel) * delta
 	_bounce_pos += _bounce_vel * delta
-	body.transform.origin = _body_base_origin + Vector3(0.0, _bounce_pos, 0.0)
+
+	body.transform.origin = _body_base_origin + Vector3(0.0, -_dyn_lower() - _body_drop, 0.0)
 
 
 func _update_wheels(delta: float) -> void:
@@ -767,4 +903,11 @@ func _update_wheels(delta: float) -> void:
 		var node: Node3D = w["node"]
 		node.transform.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, _wheel_spin) * w["base"]
 		var origin: Vector3 = w["origin"]
-		node.transform.origin = origin + Vector3(0.0, float(w["pos"]), 0.0)
+		var travel := float(w["pos"]) if wheel_suspension else 0.0
+		var off := Vector3(0.0, travel, 0.0)
+		var holder := node.get_parent() as Node3D
+		if holder != null:
+			# الإزاحة بالمتر الحقيقي حتى لو الـ Body مكبّر أو مصغّر
+			var hb := holder.global_transform.basis
+			off = hb.inverse() * (hb.y.normalized() * travel)
+		node.transform.origin = origin + off
