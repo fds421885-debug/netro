@@ -11,9 +11,9 @@ config_version=5
 [application]
 
 config/name="learning-for godot"
-run/main_scene="uid://denih4eggc4et"
+run/main_scene="uid://dwqdgq7pslxkd"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
+config/icon="res://asset/icon.svg"
 
 [display]
 
@@ -26,6 +26,7 @@ folder_colors={
 "res://asset/": "yellow",
 "res://asset/kenney_car-kit/": "blue",
 "res://asset/kenney_racing-kit/": "purple",
+"res://scence/": "teal",
 "res://script/": "green"
 }
 

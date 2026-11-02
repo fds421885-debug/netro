@@ -119,6 +119,14 @@ var state: State = State.OFF
 @export var landing_drift_time := 3.0    # بعد الهبوط القوي: أي لفة يمين أو يسار تفحّط تلقائي لمدة (ثانية)
 @export var air_grace := 0.12            # مهلة قبل ما تتحسب العربية في الهواء (تمنع اعتبار الطلعة نطة)
 
+@export_group("Engine Shake")
+@export var engine_shake_enabled := true
+@export var engine_start_shake := 1.0    # قوة هزة التشغيل
+@export var engine_stop_shake := 1.4     # قوة هزة الإطفاء (أقوى شوية)
+@export var engine_shake_amount := 0.02  # إزاحة الهيكل بالمتر عند أقوى لحظة
+@export var engine_shake_roll := 0.02    # ميل الهيكل بالراديان
+@export var engine_shake_time := 0.5     # مدة الهزة بالثواني
+
 @export_group("Weight Transfer")
 @export var speed_squat := 0.06          # العربية بتنزل بالقدر ده (متر) عند أقصى سرعة وترفع لما تبطّئ
 @export var pitch_gain := 0.07           # نغزة المقدمة عند الفرملة، وميل المقدمة لفوق عند التسارع
@@ -204,6 +212,9 @@ var _body_base := Basis.IDENTITY
 var _body_base_origin := Vector3.ZERO
 var _bounce_pos := 0.0
 var _bounce_vel := 0.0
+var _eng_shake := 0.0
+var _eng_shake_t := 0.0
+var _eng_shake_freq := 30.0
 
 var _wheels: Array = []
 var _wheel_spin := 0.0
@@ -271,6 +282,10 @@ func _set_engine(on: bool) -> void:
 	drift_time = 0.0
 	drift_level = 0
 	state = State.DRIVE if on else State.OFF
+	# هزة خفيفة عند التشغيل (سريعة وناعمة) وعند الإطفاء (أبطأ وأقوى شوية)
+	_eng_shake = engine_start_shake if on else engine_stop_shake
+	_eng_shake_freq = 38.0 if on else 22.0
+	_eng_shake_t = 0.0
 	engine_changed.emit(on)
 
 
@@ -869,7 +884,20 @@ func _update_body(delta: float) -> void:
 	_tilt_up = _tilt_up.slerp(target_up.normalized(), 1.0 - exp(-follow * delta)).normalized()
 	var local_up := (global_transform.basis.inverse() * _tilt_up).normalized()
 	var tilt := Quaternion(Vector3.UP, local_up)
-	body.transform.basis = Basis(tilt) * _body_base
+	# هزة المحرك (تشغيل / إطفاء)
+	_eng_shake = move_toward(_eng_shake, 0.0, delta / maxf(engine_shake_time, 0.05))
+	var shake_off := Vector3.ZERO
+	var shake_roll := 0.0
+	if engine_shake_enabled and _eng_shake > 0.0:
+		_eng_shake_t += delta * _eng_shake_freq
+		var amp := _eng_shake * _eng_shake
+		shake_off = Vector3(
+			sin(_eng_shake_t) * 0.6,
+			sin(_eng_shake_t * 1.37 + 1.0),
+			sin(_eng_shake_t * 0.83 + 2.0) * 0.5) * (amp * engine_shake_amount)
+		shake_roll = sin(_eng_shake_t * 1.11) * amp * engine_shake_roll
+
+	body.transform.basis = Basis(tilt) * Basis(Vector3(0.0, 0.0, 1.0), shake_roll) * _body_base
 
 	# العربية بتنزل كل ما زادت السرعة، وبترفع لما تبطّئ
 	var ratio := clampf(absf(forward_speed) / max_speed, 0.0, 1.3)
@@ -880,7 +908,7 @@ func _update_body(delta: float) -> void:
 	_bounce_vel += (-90.0 * _bounce_pos - 9.0 * _bounce_vel) * delta
 	_bounce_pos += _bounce_vel * delta
 
-	body.transform.origin = _body_base_origin + Vector3(0.0, -_dyn_lower() - _body_drop, 0.0)
+	body.transform.origin = _body_base_origin + Vector3(0.0, -_dyn_lower() - _body_drop, 0.0) + shake_off
 
 
 func _update_wheels(delta: float) -> void:

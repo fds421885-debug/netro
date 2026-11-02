@@ -13,6 +13,7 @@ extends Camera3D
 @export var base_fov := 70.0
 @export var speed_fov := 15.0             # زيادة الزاوية مع السرعة
 @export var shake_strength := 0.15        # قوة اهتزاز الكاميرا عند الهبوط (0 = إلغاء)
+@export var engine_cam_shake := 0.35      # اهتزاز خفيف للكاميرا عند تشغيل وإطفاء المحرك (0 = إلغاء)
 
 var _dir: Vector3 = Vector3.FORWARD
 var _shake: float = 0.0
@@ -25,6 +26,8 @@ func _ready() -> void:
 		return
 	if car.has_signal("landed"):
 		car.connect("landed", _on_car_landed)
+	if car.has_signal("engine_changed"):
+		car.connect("engine_changed", _on_engine_changed)
 	var f: Vector3 = car.call("get_forward")
 	f.y = 0.0
 	_dir = f.normalized()
@@ -77,3 +80,7 @@ func _physics_process(delta: float) -> void:
 
 func _on_car_landed(impact: float) -> void:
 	_shake = maxf(_shake, clampf(impact / 20.0, 0.0, 1.0))
+
+
+func _on_engine_changed(_is_on: bool) -> void:
+	_shake = maxf(_shake, engine_cam_shake)

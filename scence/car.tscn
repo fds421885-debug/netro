@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cx3liwx40rsb1" path="res://script/car.gd" id="1_ew67k"]
 [ext_resource type="Texture2D" uid="uid://dmcji6mogho7n" path="res://asset/kenney_car-kit/Models/FBX format/Textures/colormap.png" id="1_jil0e"]
 [ext_resource type="Script" uid="uid://bjjrh0y24vmue" path="res://script/camera_3d.gd" id="3_tiwxp"]
+[ext_resource type="Script" uid="uid://b1qdl0s4txp5i" path="res://script/drift_smoke.gd" id="4_ndol6"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ew67k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -243,3 +244,9 @@ mesh = SubResource("ArrayMesh_85k03")
 transform = Transform3D(-0.98509663, 0, -0.17200214, -0.03842555, 0.9747265, 0.22007212, 0.16765504, 0.22340158, -0.9601997, 0, 1.7814484, -2.9110155)
 script = ExtResource("3_tiwxp")
 car = NodePath("..")
+
+[node name="smoke" type="Node3D" parent="." unique_id=1247744043 node_paths=PackedStringArray("car", "left_wheel", "right_wheel")]
+script = ExtResource("4_ndol6")
+car = NodePath("..")
+left_wheel = NodePath("../race-future/race-future/wheel-back-left")
+right_wheel = NodePath("../race-future/race-future/wheel-back-right")
