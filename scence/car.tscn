@@ -19,8 +19,8 @@ background_mode = 2
 sky = SubResource("Sky_tiwxp")
 glow_enabled = true
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_g7b7a"]
-size = Vector3(1, 1.4575195, 2.7871094)
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_fctc6"]
+height = 5.392578
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_55e7p"]
 resource_name = "colormap"
@@ -215,8 +215,8 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 shadow_enabled = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=107689489]
-transform = Transform3D(1, 0, 0, 0, 0.41166246, 0, 0, 0, 0.82314813, 0, 0.47142804, -0.10644531)
-shape = SubResource("BoxShape3D_g7b7a")
+transform = Transform3D(1, 0, 0, 0, 0.0016654014, 0.8231414, 0, -0.4116591, 0.0033300875, 0, 0.47182, -0.14585423)
+shape = SubResource("CapsuleShape3D_fctc6")
 
 [node name="race-future" type="Node3D" parent="." unique_id=1875515011]
 

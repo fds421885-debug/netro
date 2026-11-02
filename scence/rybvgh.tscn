@@ -3,7 +3,10 @@
 [ext_resource type="Script" uid="uid://cdmoknh0ih15w" path="res://script/rybvgh.gd" id="1_bkun3"]
 [ext_resource type="PackedScene" uid="uid://bpdg5q2h08hrk" path="res://scence/car.tscn" id="3_2ru8h"]
 [ext_resource type="Script" uid="uid://bbw1cjfvswin2" path="res://ink_outline_all.gd" id="4_abn58"]
+[ext_resource type="Script" uid="uid://cwx5qttyow64n" path="res://toon_sky.gd" id="5_abn58"]
 [ext_resource type="Shader" uid="uid://cdxfhg7kogpnv" path="res://ink_outline.gdshader" id="5_bkun3"]
+[ext_resource type="Shader" uid="uid://dvu8q513uheto" path="res://toon_sky.gdshader" id="6_bkun3"]
+[ext_resource type="Script" uid="uid://bivbjf8p5a4ev" path="res://toon_world.gd" id="7_j2sw6"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eytb3"]
 resource_name = "grass"
@@ -338,7 +341,7 @@ transform = Transform3D(0.031294167, 0, 0.9995102, 0, 1, 0, -0.9995102, 0, 0.031
 top_level = true
 
 [node name="roadCornerLarge" type="MeshInstance3D" parent="road/roadCornerLarge4" unique_id=374522251]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.5160451, 6.5)
 mesh = SubResource("ArrayMesh_21vem")
 
 [node name="roadRampLong" type="Node3D" parent="road" unique_id=952623234]
@@ -349,7 +352,7 @@ transform = Transform3D(0.031294167, 0, 0.9995102, 0, 1, 0, -0.9995102, 0, 0.031
 top_level = true
 
 [node name="roadCornerLarge" type="MeshInstance3D" parent="road/roadRampLong/roadCornerLarge5" unique_id=1430295603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.33263826, 6.5)
 mesh = SubResource("ArrayMesh_21vem")
 
 [node name="roadCornerLarge2" type="Node3D" parent="road/roadRampLong" unique_id=1630402547]
@@ -357,7 +360,7 @@ transform = Transform3D(-0.016970307, 0, -0.999856, 0, 1, 0, 0.999856, 0, -0.016
 top_level = true
 
 [node name="roadCornerLarge" type="MeshInstance3D" parent="road/roadRampLong/roadCornerLarge2" unique_id=1150831373]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5128021, -0.19630575, 7.254116)
 mesh = SubResource("ArrayMesh_21vem")
 
 [node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong" unique_id=1226487847]
@@ -370,3 +373,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3463016, 32.627495, 0)
 [node name="InkOutline" type="Node" parent="." unique_id=648133763]
 script = ExtResource("4_abn58")
 shader = ExtResource("5_bkun3")
+
+[node name="ToonSky" type="Node" parent="." unique_id=1272653448 node_paths=PackedStringArray("sun_light")]
+script = ExtResource("5_abn58")
+sun_light = NodePath("../DirectionalLight3D")
+shader = ExtResource("6_bkun3")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=777115765]
+shadow_enabled = true
+
+[node name="ToonWorld" type="Node" parent="." unique_id=195379055]
+script = ExtResource("7_j2sw6")
