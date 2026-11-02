@@ -4,8 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://cnxu5v85nt5ah" path="res://asset/kenney_racing-kit/Models/FBX format/roadCornerLarge.fbx" id="2_2ru8h"]
 [ext_resource type="PackedScene" uid="uid://bpdg5q2h08hrk" path="res://scence/car.tscn" id="3_2ru8h"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_gyc6d"]
-size = Vector3(49.899, 3, 141.063)
+[sub_resource type="BoxShape3D" id="BoxShape3D_6qx4q"]
+size = Vector3(1, 1, 1.1699219)
 
 [node name="noodhgvj" type="Node3D" unique_id=1336986481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.6421928)
@@ -74,6 +74,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3463016, 16.30939, 0)
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1264025637]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9977083, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1055490051]
-transform = Transform3D(1.3360193, 0, 0, 0, 1.5202017, 0, 0, 0, 1.4637537, -24.449707, 0.88672256, -18.018318)
-shape = SubResource("BoxShape3D_gyc6d")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1868692313]
+transform = Transform3D(-9.881525, 0, 0, 0, 1, 0, 0, 0, 69.115135, -11.009373, 2.6694193, -2.7309418)
+shape = SubResource("BoxShape3D_6qx4q")
