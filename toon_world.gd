@@ -15,16 +15,16 @@ extends Node
 @export var verbose := true
 
 @export_group("Light")
-@export_range(0.05, 0.95) var lit_threshold := 0.72   # أكبر = الخطوط تغطي جسم أكثر
-@export_range(0.0, 1.0) var shadow_level := 0.55
+@export_range(0.05, 0.95) var lit_threshold := 0.5     # 0.5 = الخطوط بس على الجهة المعاكسة للضوء وفي الظلال المرمية
+@export_range(0.0, 1.0) var shadow_level := 0.6
 @export_range(-0.5, 0.5) var shade_offset := 0.0
 
 @export_group("Hatching")
 @export var ink_tint := Color(0.30, 0.22, 0.55)
-@export_range(0.0, 1.0) var ink_strength := 0.85
+@export_range(0.0, 1.0) var ink_strength := 0.7
 @export var hatch_spacing := 0.12                     # المسافة بين الخطوط بالمتر
-@export_range(0.05, 0.9) var hatch_max_width := 0.55
-@export_range(0.0, 1.0) var cross_start := 0.55
+@export_range(0.05, 0.9) var hatch_max_width := 0.45
+@export_range(0.0, 1.0) var cross_start := 0.7
 @export_range(0.0, 0.3) var wobble := 0.08
 @export var boil_fps := 8.0
 

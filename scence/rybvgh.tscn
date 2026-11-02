@@ -370,17 +370,18 @@ mesh = SubResource("ArrayMesh_n0584")
 [node name="car" parent="." unique_id=202158835 instance=ExtResource("3_2ru8h")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3463016, 32.627495, 0)
 
-[node name="InkOutline" type="Node" parent="." unique_id=648133763]
+[node name="efect" type="Node" parent="." unique_id=1971768100]
+
+[node name="InkOutline" type="Node" parent="efect" unique_id=441936829]
 script = ExtResource("4_abn58")
 shader = ExtResource("5_bkun3")
 
-[node name="ToonSky" type="Node" parent="." unique_id=1272653448 node_paths=PackedStringArray("sun_light")]
+[node name="ToonSky" type="Node" parent="efect" unique_id=1238509355 node_paths=PackedStringArray("sun_light")]
 script = ExtResource("5_abn58")
-sun_light = NodePath("../DirectionalLight3D")
+sun_light = NodePath("")
 shader = ExtResource("6_bkun3")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=777115765]
-shadow_enabled = true
-
-[node name="ToonWorld" type="Node" parent="." unique_id=195379055]
+[node name="ToonWorld" type="Node" parent="efect" unique_id=1237214755 node_paths=PackedStringArray("targets")]
 script = ExtResource("7_j2sw6")
+targets = [NodePath("../../car")]
+apply_to_all = true

@@ -54,15 +54,6 @@ albedo_color = Color(0.9270435, 0.71586806, 1.92523e-06, 1)
 [node name="car" parent="." unique_id=202158835 instance=ExtResource("1_unsxm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1772556, 7.775526, 34.550774)
 
-[node name="InkOutline" type="Node" parent="." unique_id=472201218]
-script = ExtResource("2_wr1sw")
-shader = ExtResource("3_8br82")
-
-[node name="ToonSky" type="Node" parent="." unique_id=386120948 node_paths=PackedStringArray("sun_light")]
-script = ExtResource("4_cbnww")
-sun_light = NodePath("")
-shader = ExtResource("5_rsksa")
-
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1173001055]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=130338396]
@@ -134,6 +125,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.994574, 1, -10.831898)
 material_override = SubResource("StandardMaterial3D_3dso1")
 mesh = SubResource("BoxMesh_gyc6d")
 
-[node name="ToonWorld" type="Node" parent="." unique_id=98904307 node_paths=PackedStringArray("targets")]
+[node name="efect" type="Node" parent="." unique_id=1091004878]
+
+[node name="InkOutline" type="Node" parent="efect" unique_id=978432792]
+script = ExtResource("2_wr1sw")
+shader = ExtResource("3_8br82")
+
+[node name="ToonSky" type="Node" parent="efect" unique_id=1201399500 node_paths=PackedStringArray("sun_light")]
+script = ExtResource("4_cbnww")
+sun_light = NodePath("")
+shader = ExtResource("5_rsksa")
+
+[node name="ToonWorld" type="Node" parent="efect" unique_id=656708569 node_paths=PackedStringArray("targets")]
 script = ExtResource("6_rsksa")
-targets = [NodePath("../StaticBody3D"), NodePath("../car"), NodePath("../StaticBody3D/MeshInstance3D6"), NodePath("../StaticBody3D/MeshInstance3D2"), NodePath("../StaticBody3D/CollisionShape3D5")]
+targets = [NodePath("")]
+apply_to_all = true

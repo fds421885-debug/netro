@@ -16,16 +16,16 @@ uniform vec3 emission : source_color = vec3(0.0);
 uniform float emission_energy = 1.0;
 
 // ----- الإضاءة -----
-uniform float lit_threshold : hint_range(0.05, 0.95) = 0.72;   // فوق الرقم = مضيء بدون خطوط. أكبر = خطوط على جسم أكثر
-uniform float shadow_level : hint_range(0.0, 1.0) = 0.55;      // سطوع منطقة الظل (قبل الخطوط)
+uniform float lit_threshold : hint_range(0.05, 0.95) = 0.5;     // 0.5 = كل سطح مواجه للضوء يبقى نظيف، والخطوط بس على الجهة المعاكسة وفي الظلال المرمية
+uniform float shadow_level : hint_range(0.0, 1.0) = 0.6;       // سطوع منطقة الظل (قبل الخطوط)
 uniform float shade_offset : hint_range(-0.5, 0.5) = 0.0;
 
 // ----- الخطوط -----
 uniform vec3 ink_tint : source_color = vec3(0.30, 0.22, 0.55); // لون الخطوط (يضرب في لون المجسم)
-uniform float ink_strength : hint_range(0.0, 1.0) = 0.85;
+uniform float ink_strength : hint_range(0.0, 1.0) = 0.7;
 uniform float hatch_spacing = 0.12;                              // المسافة بين الخطوط بالمتر
-uniform float hatch_max_width : hint_range(0.05, 0.9) = 0.55;   // أقصى سُمك للخط (نسبة من المسافة)
-uniform float cross_start : hint_range(0.0, 1.0) = 0.55;        // من أي عمق ظل يبدأ الخط المتقاطع
+uniform float hatch_max_width : hint_range(0.05, 0.9) = 0.45;   // أقصى سُمك للخط (نسبة من المسافة)
+uniform float cross_start : hint_range(0.0, 1.0) = 0.7;        // من أي عمق ظل يبدأ الخط المتقاطع
 uniform float wobble : hint_range(0.0, 0.3) = 0.08;
 uniform float boil_fps = 8.0;
 
