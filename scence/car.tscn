@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" uid="uid://dmcji6mogho7n" path="res://asset/kenney_car-kit/Models/FBX format/Textures/colormap.png" id="1_jil0e"]
 [ext_resource type="Script" uid="uid://bjjrh0y24vmue" path="res://script/camera_3d.gd" id="3_tiwxp"]
 [ext_resource type="Script" uid="uid://b1qdl0s4txp5i" path="res://script/drift_smoke.gd" id="4_ndol6"]
+[ext_resource type="Script" uid="uid://bbw1cjfvswin2" path="res://ink_outline_all.gd" id="5_fctc6"]
+[ext_resource type="Shader" uid="uid://cdxfhg7kogpnv" path="res://ink_outline.gdshader" id="6_3qp17"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ew67k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -250,3 +252,7 @@ script = ExtResource("4_ndol6")
 car = NodePath("..")
 left_wheel = NodePath("../race-future/race-future/wheel-back-left")
 right_wheel = NodePath("../race-future/race-future/wheel-back-right")
+
+[node name="InkOutline" type="Node" parent="." unique_id=816324655]
+script = ExtResource("5_fctc6")
+shader = ExtResource("6_3qp17")

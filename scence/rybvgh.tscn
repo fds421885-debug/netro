@@ -1,79 +1,372 @@
-[gd_scene format=3 uid="uid://denih4eggc4et"]
+[gd_scene format=4 uid="uid://denih4eggc4et"]
 
-[ext_resource type="PackedScene" uid="uid://34vo5g5s7mwr" path="res://asset/kenney_racing-kit/Models/FBX format/roadRampLong.fbx" id="1_j3alc"]
-[ext_resource type="PackedScene" uid="uid://cnxu5v85nt5ah" path="res://asset/kenney_racing-kit/Models/FBX format/roadCornerLarge.fbx" id="2_2ru8h"]
+[ext_resource type="Script" uid="uid://cdmoknh0ih15w" path="res://script/rybvgh.gd" id="1_bkun3"]
 [ext_resource type="PackedScene" uid="uid://bpdg5q2h08hrk" path="res://scence/car.tscn" id="3_2ru8h"]
+[ext_resource type="Script" uid="uid://bbw1cjfvswin2" path="res://ink_outline_all.gd" id="4_abn58"]
+[ext_resource type="Shader" uid="uid://cdxfhg7kogpnv" path="res://ink_outline.gdshader" id="5_bkun3"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_6qx4q"]
-size = Vector3(1, 1, 1.1699219)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eytb3"]
+resource_name = "grass"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.5855679, 0.7740564, 0.68820345, 1)
+emission_enabled = true
+emission_energy_multiplier = 0.0
 
-[node name="noodhgvj" type="Node3D" unique_id=1336986481]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8ygul"]
+resource_name = "grey"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9754679, 0.9772474, 0.98432255, 1)
+emission_enabled = true
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_528cg"]
+resource_name = "road"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.5532369, 0.5532369, 0.5532369, 1)
+emission_enabled = true
+emission_energy_multiplier = 0.0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_48ly3"]
+_surfaces = [{
+"aabb": AABB(-10, 0, 0, 10, 5, 20),
+"format": 34359742465,
+"index_count": 12,
+"index_data": PackedByteArray("AAABAAIAAQAAAAMABAAFAAYABQAEAAcA"),
+"name": "grass",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("ge8SwQAAoEAAAKBBAAAgwQAAAAAAAAAAge8SwQAAAABJDIInAAAgwQAAoEAAAKBBAAAAAAAAoEAAAKBB3AdRvwAAAABJDIInAAAAAAAAAAAAAAAA3AdRvwAAoEAAAKBB")
+}, {
+"aabb": AABB(-9.183473, 0, 0, 8.366946, 5.2, 20),
+"format": 34359742465,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAwAAAAIAAAADAAQAAQAAAAUABgABAAUAAQAGAAcACAAJAAoACQAIAAsACQAMAAoADAAJAA0ADgAMAA0ADAAOAA8A"),
+"name": "grey",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("vDgHwWZmpkAAAKBBge8Swc3MTD5JDIInvDgHwc3MTD4AAAAAvDgHwcvMzD0AAAAAvDgHwTMzo0AAAKBBge8SwWZmpkAAAKBBge8SwQAAoEAAAKBBge8SwQAAAABJDIIn3AdRvwAAAABJDIIn3AdRv2ZmpkAAAKBB3AdRv83MTD5JDIIn3AdRvwAAoEAAAKBBITrGv83MTD4AAAAAITrGv2ZmpkAAAKBBITrGvzMzo0AAAKBBITrGv8vMzD0AAAAA")
+}, {
+"aabb": AABB(-8.451351, 0.09999999, 0, 6.9027023, 5, 20),
+"format": 34359742465,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQAAAAMA"),
+"name": "road",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("ITrGvzMzo0AAAKBBvDgHwcvMzD0AAAAAITrGv8vMzD0AAAAAvDgHwTMzo0AAAKBB")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_n0584"]
+resource_name = "roadRampLong"
+_surfaces = [{
+"aabb": AABB(-10, 0, 0, 10, 5, 20),
+"attribute_data": PackedByteArray("JJ8QQrZToML2eh1CAACAPySfEEIAAIA/9nodQrZToMLj3TYqtlOgwie9TUAAAIA/AAAAAAAAgD8nvU1AtlOgwg=="),
+"format": 34359742487,
+"index_count": 12,
+"index_data": PackedByteArray("AAABAAIAAQAAAAMABAAFAAYABQAEAAcA"),
+"material": SubResource("StandardMaterial3D_eytb3"),
+"name": "grass",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("ge8SwQAAoEAAAKBBAAAgwQAAAAAAAAAAge8SwQAAAABJDIInAAAgwQAAoEAAAKBBAAAAAAAAoEAAAKBB3AdRvwAAAABJDIInAAAAAAAAAAAAAAAA3AdRvwAAoEAAAKBBmZn//wAA/7+Zmf//AAD/v5mZ//8AAP+/mZn//wAA/7+Zmf//AAD/v5mZ//8AAP+/mZn//wAA/7+Zmf//AAD/vw==")
+}, {
+"aabb": AABB(-9.183473, 0, 0, 8.366946, 5.2, 20),
+"attribute_data": PackedByteArray("mBcFQn21oMIknxBCZhxPP5gXBUJmHE8/JJ8QQn21oMIAAAAAbDYbP/Z6ncKPx5vBAAAAAGSzWT72ep3CQqGYwfr/fyhks1k+9nqdQvZ6lcH6/38oAACAP/Z6nUKPx5vB+v9/qAAAgD/2ep3Cj8ebwfr/f6hks1k+9nqdwvZ6lcEnvU1AfbWgwvwaw0BmHE8/J71NQGYcTz/8GsNAfbWgwueUnidks1k+9nqdQkKhmMHnlJ4nbDYbP/Z6nUKPx5vB"),
+"format": 34359742487,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAQAAAAMABAAFAAYABQAEAAcACAAJAAoACQAIAAsADAANAA4ADQAMAA8AEAARABIAEQAQABMAFAAVABYAFQAUABcA"),
+"material": SubResource("StandardMaterial3D_8ygul"),
+"name": "grey",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("vDgHwWZmpkAAAKBBge8Swc3MTD5JDIInvDgHwc3MTD4AAAAAge8SwWZmpkAAAKBBvDgHwcvMzD0AAAAAvDgHwWZmpkAAAKBBvDgHwc3MTD4AAAAAvDgHwTMzo0AAAKBBge8Swc3MTD5JDIInge8SwQAAoEAAAKBBge8SwQAAAABJDIInge8SwWZmpkAAAKBB3AdRvwAAAABJDIIn3AdRv2ZmpkAAAKBB3AdRv83MTD5JDIIn3AdRvwAAoEAAAKBB3AdRv2ZmpkAAAKBBITrGv83MTD4AAAAA3AdRv83MTD5JDIInITrGv2ZmpkAAAKBBITrGv83MTD4AAAAAITrGvzMzo0AAAKBBITrGv8vMzD0AAAAAITrGv2ZmpkAAAKBBmZn//wAA/7+Zmf//AAD/v5mZ//8AAP+/mZn//wAA/7////9//////////3/+/wCA////f/////////9//v8AgAAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f///AID///9//v8AgP///3//////////f/7/AICZmf//AAD/v5mZ//8AAP+/mZn//wAA/7+Zmf//AAD/vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/")
+}, {
+"aabb": AABB(-8.451351, 0.09999999, 0, 6.9027023, 5, 20),
+"attribute_data": PackedByteArray("/BrDQJmEoMKYFwVCM45nP/waw0Azjmc/mBcFQpmEoMI="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQAAAAMA"),
+"material": SubResource("StandardMaterial3D_528cg"),
+"name": "road",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("ITrGvzMzo0AAAKBBvDgHwcvMzD0AAAAAITrGv8vMzD0AAAAAvDgHwTMzo0AAAKBBmZn//wAA/7+Zmf//AAD/v5mZ//8AAP+/mZn//wAA/78=")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_48ly3")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nxolr"]
+resource_name = "grey"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9754679, 0.9772474, 0.98432255, 1)
+emission_enabled = true
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n851i"]
+resource_name = "grass"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.5855679, 0.7740564, 0.68820345, 1)
+emission_enabled = true
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t4d0s"]
+resource_name = "road"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.5532369, 0.5532369, 0.5532369, 1)
+emission_enabled = true
+emission_energy_multiplier = 0.0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ccrst"]
+_surfaces = [{
+"aabb": AABB(-20, 0, 0, 19.183474, 0.2, 19.18347),
+"format": 34359742465,
+"index_count": 432,
+"index_data": PackedByteArray("NAA1ADYANQA0ADcAOAA2ADUANgA4ADkAOgA1ADcAOgA3ADsAOwA8ADoAPAA7AD0APgA6ADwAPwA1ADoAOgA+AD8APwA4ADUAQAA/AD4APwBAAEEAQQA4AD8AQgBBAEAAQwA5ADgAQQBDADgAOQBDAEQAQQBCAEUARQBDAEEARgBFAEIARwBEAEMARQBHAEMARABHAEgARQBGAEkASQBHAEUASgBJAEYASwBIAEcASQBLAEcASABLAEwASQBKAE0ATQBLAEkATgBMAEsATQBOAEsATABOAE8ATgBQAE8ASgBRAE0AUQBOAE0AUQBKAFIAUABOAFMAUQBTAE4AUwBUAFAAUgBVAFEAVQBTAFEAVQBSAFYAVgBXAFUAVwBTAFUAVwBWAFgAVABTAFkAVwBZAFMAWQBaAFQAWABbAFcAWwBZAFcAWwBYAFwAWgBZAF0AWwBdAFkAXQBeAFoAXABfAFsAXwBdAFsAXwBcAGAAXgBdAGEAYQBiAF4AYwBdAF8AYABjAF8AYwBhAF0AYwBgAGQAYgBhAGUAYwBlAGEAZQBmAGIAZQBjAGcAZgBlAGcAAAABAAIAAQAAAAMAAgAEAAAAAwAFAAEABQADAAYABgAHAAUABwAGAAgACQAHAAgABwAJAAoACwAKAAkADAAFAAcACgALAA0ADgANAAsADwAHAAoADAAHAA8AEAAKAA0ADwAKABAAEQAMAA8AEAARAA8ADAARABIAEQAQABMAEgAUAAwAFAAFAAwAFAASABUAFAABAAUAFgATABAAEAANABYAEwAWABcAFQAYABQAGAABABQAGAAVABkAGAACAAEAGQAaABgAGgACABgAGgAZABsAGwAcABoAHAACABoAHAAbAB0AHAAeAAIABAACAB4AHgAfAAQAHQAgABwAIAAeABwAIAAdACEAHwAeACIAIAAiAB4AIgAjAB8AIgAgACQAIwAiACQAJQAmAA4ADQAOACYAFgANACYAJgAlACcAFgAmACgAKAAmACcAKAAXABYAKQAnACUAFwAoACoAKwAqACgAKAAnACsAKgArACwAJwApAC0AKwAnAC0ALgAtACkALQAuAC8AKwAtADAAMAAsACsAMAAtAC8ALAAwADEAMAAvADIAMgAxADAAMQAyADMA"),
+"lods": [8.373752, PackedByteArray("AAABAAIAAQAAAAMAAgAEAAAAAwAFAAEABQADAAYABgAHAAUABwAGAAgACQAHAAgABwAJAAoACwAKAAkADAAFAAcACgALAA0ADgANAAsADwAHAAoADAAHAA8AEAAKAA0ADwAKABAAEQAMAA8AEAARAA8ADAARABIAEQAQABMAEgAUAAwAFAAFAAwAFAASABUAFAABAAUAFgATABAAEAANABYAEwAWABcAFQAYABQAGAABABQAGAAVABkAGAACAAEAGQAaABgAGgACABgAGgAZABsAGwAcABoAHAACABoAHAAbAB0AHAAeAAIABAACAB4AHgAfAAQAHQAgABwAIAAeABwAIAAdACEAHwAeACIAIAAiAB4AIgAjAB8AIgAgACQAIwAiACQAJQAmAA4ADQAOACYAFgANACYAJgAlACcAFgAmACgAKAAmACcAKAAXABYAKQAnACUAFwAoACoAKwAqACgAKAAnACsAKgArACwAJwApAC0AKwAnAC0ALgAtACkALQAuAC8AKwAtADAAMAAsACsAMAAtAC8ALAAwADEAMAAvADIAMgAxADAAMQAyADMA")],
+"name": "grey",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 104,
+"vertex_data": PackedByteArray("yLYRwAAAAAAY6+pAc75YwM3MTD7BdxlByLYRwM3MTD4Y6+pAc75YwAAAAADBdxlBFi+8vwAAAACs4Z5At/uYwM3MTD6+2TpBt/uYwAAAAAC+2TpBdO3NwM3MTD5CCVlBdO3NwAAAAABCCVlBQiYFwQAAAAAhgnNBQiYFwc3MTD4hgnNBPIgmwQAAAAAv6IRB5JGrwM3MTD4yuDNBPIgmwc3MTD4v6IRBcopKwQAAAAAoyY1BWn7ewM3MTD7XwFBBzEcMwc3MTD4NN2pBWn7ewMvMzD3XwFBB5JGrwMvMzD0yuDNBzEcMwcvMzD0NN2pBQamAwM3MTD5dnBNBQamAwMvMzD1dnBNBqGMswc3MTD5gq39BqGMswcvMzD1gq39B0gA9wM3MTD7t8+FA0gA9wMvMzD3t8+FA71kLwM3MTD5l0ZhA71kLwMvMzD1l0ZhAsW7av83MTD77IhpAsW7av8vMzD37IhpAFi+8v83MTD6s4Z5AdAt7vwAAAACnQCBAITrGv83MTD4AAAAAITrGv8vMzD0AAAAAdAt7v83MTD6nQCBA3AdRvwAAAAAAAAAA3AdRv83MTD4AAAAAKI9wwQAAAAANPZRBcopKwc3MTD4oyY1BKI9wwc3MTD4NPZRBBQZPwc3MTD7oX4hB6feLwQAAAACmJ5hBBQZPwcvMzD3oX4hBTpdzwc3MTD7ElI5BTpdzwcvMzD3ElI5B6feLwc3MTD6mJ5hBAACgwQAAAAC/d5lBAACgwc3MTD6/d5lBo7uMwc3MTD4XWZJBo7uMwcvMzD0XWZJBAACgwc3MTD5dnJNBAACgwcvMzD1dnJNBAACgwcvMzD1FxzhB2PCTwc3MTD6WMjdB2PCTwcvMzD2WMjdBAACgwc3MTD5FxzhBghaIwc3MTD50ezJBghaIwcvMzD10ezJBjbSUwc3MTD53lStBAACgwc3MTD6CEC1BjbSUwQAAAAB3lStBAACgwQAAAACCEC1BlZqJwQAAAADYKidBlZqJwc3MTD7YKidBY8V9wQAAAAAD5B9BY8V9wc3MTD4D5B9BxHdpwQAAAADR4BVBz0l5wc3MTD6FtipBz0l5wcvMzD2FtipBxHdpwc3MTD7R4BVBJ6VWwQAAAAAcTQlBWJxjwc3MTD7RBSBBWJxjwcvMzD3RBSBBJ6VWwc3MTD4cTQlB/Z9FwQAAAAADwPRAm4NPwc3MTD41mBJBm4NPwcvMzD01mBJB/Z9Fwc3MTD4DwPRAiFc9wc3MTD52qAJBiFc9wcvMzD12qAJBy2ctwcvMzD3P+OBA37I2wc3MTD65tdJA37I2wQAAAAC5tdJAy2ctwc3MTD7P+OBALPofwcvMzD1Dx7hALB8qwc3MTD5+EK1ALB8qwQAAAAB+EK1A+hsgwc3MTD4wdYRA+hsgwQAAAAAwdYRALPofwc3MTD5Dx7hAekkVwcvMzD1bbI1AJtUYwc3MTD5jKzNAJtUYwQAAAABjKzNAekkVwc3MTD5bbI1AjYQNwcvMzD3xSz9Ai2oUwc3MTD4st7Q/i2oUwQAAAAAst7Q/jYQNwc3MTD7xSz9AbM0IwcvMzD2E8sA/ge8Swc3MTD4AAAAAge8SwQAAAAAAAAAAbM0Iwc3MTD6E8sA/vDgHwcvMzD0AAAAAvDgHwc3MTD4AAAAA")
+}, {
+"aabb": AABB(-20, 0, 0, 20, 1e-05, 20),
+"format": 34359742465,
+"index_count": 144,
+"index_data": PackedByteArray("GgAbABwAGwAaAB0AGwAdAB4AGwAeAB8AHwAeACAAHwAgACEAIQAgACIAIgAgACMAIgAjACQAJAAjACUAJQAjACYAJQAmACcAJwAmACgAJwAoACkAKQAoACoAKQAqACsAKwAqACwAKwAsAC0ALQAsAC4ALQAuAC8ALwAuADAALwAwADEAMQAwADIAMQAyADMAAAABAAIAAQAAAAMAAQADAAQABAADAAUABAAFAAYABgAFAAcABwAFAAgABwAIAAkACQAIAAoACQAKAAsACwAKAAwACwAMAA0ADQAMAA4ADQAOAA8ADwAOABAADwAQABEAEQAQABIAEQASABMAEwASABQAEwAUABUAFQAUABYAFQAWABcAFwAWABgAFwAYABkA"),
+"lods": [7.804962, PackedByteArray("AAABAAIAAQAAAAMAAQADAAQABAADAAUABAAFAAYABgAFAAcABwAFAAgABwAIAAkACQAIAAoACQAKAAsACwAKAAwACwAMAA0ADQAMAA4ADQAOAA8ADwAOABAADwAQABEAEQAQABIAEQASABMAEwASABQAEwAUABUAFQAUABYAFQAWABcAFwAWABgAFwAYABkA")],
+"name": "grass",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 52,
+"vertex_data": PackedByteArray("kzUvvgAAAADTEidA3AdRvwAAAAAAAAAAAAAAAAAAAAAAAAAAsnUuvwAAAADqpKVAdAt7vwAAAACnQCBATN7CvwAAAADZ6vRAFi+8vwAAAACs4Z5AyLYRwAAAAAAY6+pAzHwrwAAAAAAAACBBc75YwAAAAADBdxlB/UCEwAAAAAC+zUJBt/uYwAAAAAC+2TpBn3O7wAAAAAA1RmJBdO3NwAAAAABCCVlBhmT6wAAAAACF331BQiYFwQAAAAAhgnNBAAAgwQAAAABokIpBPIgmwQAAAAAv6IRBkYpFwQAAAAAb0pNBcopKwQAAAAAoyY1BjC1twQAAAABUjJpBKI9wwQAAAAANPZRBoh2LwQAAAACWoZ5B6feLwQAAAACmJ5hBAACgwQAAAAAAAKBBAACgwQAAAAC/d5lBi2oUwQAAAAAst7Q/AAAgwQAAAAAAAAAAge8SwQAAAAAAAAAAJtUYwQAAAABjKzNA+hsgwQAAAAAwdYRAal4hwQAAAADTEqc/LB8qwQAAAAB+EK1ArHMlwQAAAADspCVA4C0swQAAAADZ6nRA37I2wQAAAAC5tdJAnm81wQAAAAAAAKBAQxBBwQAAAAC8zcJA/Z9FwQAAAAADwPRA5txOwQAAAAAwRuJAJ6VWwQAAAAAcTQlBJplewQAAAACB3/1AxHdpwQAAAADR4BVBAABwwQAAAABmkApBY8V9wQAAAAAD5B9Bp2KBwQAAAAAb0hNBlZqJwQAAAADYKidBY0uLwQAAAABSjBpBjbSUwQAAAAB3lStB1I6VwQAAAACVoR5BAACgwQAAAACCEC1BAACgwQAAAAAAACBB")
+}, {
+"aabb": AABB(-20, 0.09999999, 0, 18.451351, 1e-05, 18.45135),
+"format": 34359742465,
+"index_count": 72,
+"index_data": PackedByteArray("AAABAAIAAQAAAAMAAQADAAQAAQAEAAUAAQAFAAYAAQAGAAcAAQAHAAgAAQAIAAkACQAIAAoACgAIAAsACgALAAwADAALAA0ADQALAA4ADgALAA8ADgAPABAAEAAPABEAEQAPABIAEQASABMAEwASABQAFAASABUAFAAVABYAFgAVABcAFwAVABgAFwAYABkA"),
+"name": "road",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 26,
+"vertex_data": PackedByteArray("sW7av8vMzD37IhpAvDgHwcvMzD0AAAAAITrGv8vMzD0AAAAA71kLwMvMzD1l0ZhA0gA9wMvMzD3t8+FAQamAwMvMzD1dnBNB5JGrwMvMzD0yuDNBWn7ewMvMzD3XwFBBzEcMwcvMzD0NN2pBbM0IwcvMzD2E8sA/jYQNwcvMzD3xSz9AqGMswcvMzD1gq39BekkVwcvMzD1bbI1ALPofwcvMzD1Dx7hAy2ctwcvMzD3P+OBABQZPwcvMzD3oX4hBiFc9wcvMzD12qAJBm4NPwcvMzD01mBJBTpdzwcvMzD3ElI5BWJxjwcvMzD3RBSBBz0l5wcvMzD2FtipBo7uMwcvMzD0XWZJBghaIwcvMzD10ezJB2PCTwcvMzD2WMjdBAACgwcvMzD1dnJNBAACgwcvMzD1FxzhB")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_21vem"]
+resource_name = "roadCornerLarge"
+_surfaces = [{
+"aabb": AABB(-20, 0, 0, 19.183474, 0.2, 19.18347),
+"attribute_data": PackedByteArray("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"),
+"format": 34359742487,
+"index_count": 432,
+"index_data": PackedByteArray("egB7AHwAewB6AH0AfgB/AIAAfwB+AIEAggCDAIQAgwCCAIUAhgCHAIgAhwCGAIkAigCLAIwAiwCKAI0AjgCPAJAAjwCOAJEAjwCRAJIAjwCSAJMAkwCSAJQAlACSAJUAlACVAJYAlgCVAJcAlgCXAJgAmACXAJkAmQCXAJoAmQCaAJsAmwCaAJwAmwCcAJ0AnQCcAJ4AnQCeAJ8AnwCeAKAAnwCgAKEAoQCgAKIAoQCiAKMAowCiAKQAowCkAKUApQCkAKYApQCmAKcAqACpAKoAqQCoAKsArACtAK4ArQCsAK8AsACxALIAsQCwALMAtAC1ALYAtQC0ALcAuAC5ALoAuQC4ALsAvAC9AL4AvQC8AL8AwADBAMIAwQDAAMMAxADFAMYAxQDEAMcAyADJAMoAyQDIAMsAzADNAM4AzQDMAM8A0ADRANIA0QDQANMA1ADVANYA1QDUANcA2ADZANoA2QDYANsA3ADdAN4A3QDcAN8A4ADhAOIA4QDgAOMA5ADlAOYA5QDkAOcA6ADpAOoA6QDoAOsA7ADtAO4A7QDsAO8A8ADxAPIA8QDwAPMAAAABAAIAAQAAAAMABAAFAAYABQAEAAcACAAJAAoACQAIAAsADAANAA4ADQAMAA8AEAARABIAEQAQABMAFAAVABYAFQAUABcAGAAZABoAGQAYABsAHAAdAB4AHQAcAB8AIAAhACIAIQAgACMAJAAlACYAJQAkACcAKAApACoAKQAoACsALAAtAC4ALQAsAC8AMAAxADIAMQAwADMANAA1ADYANQA0ADcAOAA5ADoAOQA4ADsAPAA9AD4APQA8AD8AQABBAEIAQQBAAEMARABFAEYARQBEAEcASABJAEoASQBIAEsATABNAE4ATQBMAE8AUABRAFIAUQBQAFMAVABVAFYAVQBUAFcAWABZAFoAWQBYAFsAXABdAF4AXQBcAF8AXQBfAGAAYABfAGEAYABhAGIAYgBhAGMAYwBhAGQAYwBkAGUAZQBkAGYAZQBmAGcAZwBmAGgAZwBoAGkAaQBoAGoAaQBqAGsAawBqAGwAawBsAG0AbQBsAG4AbQBuAG8AbwBuAHAAbwBwAHEAcQBwAHIAcQByAHMAcwByAHQAcwB0AHUAdgB3AHgAdwB2AHkA"),
+"lods": [8.373752, PackedByteArray("AAABAAIAAQAAAAMABAAFAAYABQAEAAcACAAJAAoACQAIAAsADAANAA4ADQAMAA8AEAARABIAEQAQABMAFAAVABYAFQAUABcAGAAZABoAGQAYABsAHAAdAB4AHQAcAB8AIAAhACIAIQAgACMAJAAlACYAJQAkACcAKAApACoAKQAoACsALAAtAC4ALQAsAC8AMAAxADIAMQAwADMANAA1ADYANQA0ADcAOAA5ADoAOQA4ADsAPAA9AD4APQA8AD8AQABBAEIAQQBAAEMARABFAEYARQBEAEcASABJAEoASQBIAEsATABNAE4ATQBMAE8AUABRAFIAUQBQAFMAVABVAFYAVQBUAFcAWABZAFoAWQBYAFsAXABdAF4AXQBcAF8AXQBfAGAAYABfAGEAYABhAGIAYgBhAGMAYwBhAGQAYwBkAGUAZQBkAGYAZQBmAGcAZwBmAGgAZwBoAGkAaQBoAGoAaQBqAGsAawBqAGwAawBsAG0AbQBsAG4AbQBuAG8AbwBuAHAAbwBwAHEAcQBwAHIAcQByAHMAcwByAHQAcwB0AHUAdgB3AHgAdwB2AHkA")],
+"material": SubResource("StandardMaterial3D_nxolr"),
+"name": "grey",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 244,
+"vertex_data": PackedByteArray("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xHdpwc3MTD7R4BVBxHdpwQAAAADR4BVBJ6VWwc3MTD4cTQlBxHdpwQAAAADR4BVBY8V9wc3MTD4D5B9BY8V9wQAAAAAD5B9BxHdpwc3MTD7R4BVBY8V9wQAAAAAD5B9BlZqJwc3MTD7YKidBlZqJwQAAAADYKidBY8V9wc3MTD4D5B9BlZqJwQAAAADYKidBjbSUwc3MTD53lStBjbSUwQAAAAB3lStBlZqJwc3MTD7YKidBjbSUwQAAAAB3lStBAACgwc3MTD6CEC1BAACgwQAAAACCEC1BjbSUwc3MTD53lStBgdr/f///QO0l0f9///+S6IHa/3///0DtJdH/f///kujy5P9///948oHa/3///0Dt8uT/f///ePKB2v9///9A7SXR/3///5LobMj/f///NeQl0f9///+S6GzI/3///zXkDJv/f///hc18pf9///+90nyl/3///73SDJv/f///hc18pf9///+90tmu/3///2zX2a7/f///bNd8pf9///+90tmu/3///2zXkrf/f///yNuSt/9////I29mu/3///2zXkrf/f///yNv/v/9/////3/+//3/////fkrf/f///yNtsyP9///815P+//3/////fbMj/f///NeT/v/9/////3wAAkrdsSP+/AAD/v/8//78AAJK3bEj/vwAA/7//P/+/AABsyJI3/78AACXR2S7/vwAAJdHZLv+/AABsyJI3/78AAPLkDBv/vwAAGvHkDv+/AAAa8eQO/78AAPLkDBv/vwAA/7//P/+/AABsyJI3/78AAGzIkjf/vwAA/7//P/+/AAAl0dku/78AAIHafSX/vwAAgdp9Jf+/AAAl0dku/78AAIHafSX/vwAA8uQMG/+/AADy5Awb/78AAIHafSX/vx/4/3///w/8GvH/f///jPgf+P9///8P/Brx/3///4z4AADjjhtx/78AAAyb8mT/vwAA444bcf+/AAAMm/Jk/78AAAyb8mT/vwAAfKWCWv+/AAAMm/Jk/78AAHylglr/vwAAfKWCWv+/AADZriVR/78AAHylglr/vwAA2a4lUf+/AADZriVR/78AAJK3bEj/vwAA2a4lUf+/AACSt2xI/78a8f9///+M+PLk/3///3jyGvH/f///jPjy5P9///948gAA34cfeP+/AADjjhtx/78AAN+HH3j/vwAA444bcf+/AAAa8eQO/78AAB/43wf/vwAAH/jfB/+/AAAa8eQO/7/fh/9////vw+OO/3///3HH447/f///ccffh/9////vw/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7/jjv9///9xxwyb/3///4XNDJv/f///hc3jjv9///9xx9+H/3///+/D447/f///ccfjjv9///9xx9+H/3///+/D447/f///cccMm/9///+FzQyb/3///4XN447/f///cccMm/9///+FzXyl/3///73SfKX/f///vdIMm/9///+FzXyl/3///73S2a7/f///bNfZrv9///9s13yl/3///73S2a7/f///bNeSt/9////I25K3/3///8jb2a7/f///bNf/f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/krf/f///yNv/v/9/////3/+//3/////fkrf/f///yNtsyP9///815P+//3/////fbMj/f///NeT/v/9/////34Ha/3///0DtJdH/f///kuiB2v9///9A7SXR/3///5LoJdH/f///kuhsyP9///815CXR/3///5LobMj/f///NeQa8f9///+M+PLk/3///3jyGvH/f///jPjy5P9///948gAA/7//P/+/AABsyJI3/78AAGzIkjf/vwAA/7//P/+/8uT/f///ePKB2v9///9A7fLk/3///3jygdr/f///QO0AAAyb8mT/vwAAfKWCWv+/AAAMm/Jk/78AAHylglr/vx/4/3///w/8GvH/f///jPgf+P9///8P/Brx/3///4z4AADjjhtx/78AAAyb8mT/vwAA444bcf+/AAAMm/Jk/78AANmuJVH/vwAAkrdsSP+/AADZriVR/78AAJK3bEj/vwAA34cfeP+/AADjjhtx/78AAN+HH3j/vwAA444bcf+/AACSt2xI/78AAP+//z//vwAAkrdsSP+/AAD/v/8//78AAHylglr/vwAA2a4lUf+/AAB8pYJa/78AANmuJVH/vwAAbMiSN/+/AAAl0dku/78AACXR2S7/vwAAbMiSN/+/AAAl0dku/78AAIHafSX/vwAAgdp9Jf+/AAAl0dku/78AAIHafSX/vwAA8uQMG/+/AADy5Awb/78AAIHafSX/vwAA8uQMG/+/AAAa8eQO/78AABrx5A7/vwAA8uQMG/+/AAAa8eQO/78AAB/43wf/vwAAH/jfB/+/AAAa8eQO/78=")
+}, {
+"aabb": AABB(-20, 0, 0, 20, 1e-05, 20),
+"attribute_data": PackedByteArray("NnMsP0FxFMEnvU1AAACAPwAAAAAAAIA/X7YrQB0Jm8FdF3dAl7oNwbTMv0B2D+nBbzi5QCNhlMFXaw9BAzjfwXHJKEH2ehnCqlRVQQwNE8LPK4JBY7w7wveSlkF16DPC63+4Qfe1WsI/r8pBSp5RwhRz9kEF4HXCdw0DQnGsa8L2eh1CyGGGwt7oI0Jh0IDCL25CQit+j8LrWUdCi42Jwl5xaUJDHZbCWMVsQm/nj8LN7IhCECKawqPDiUI7wpPC9nqdQvZ6m8L2ep1CDQ2VwjQUEkKe3pHA9nodQgAAgD8knxBCAACAPwFtFkIMWSDBgpYdQmK+dMHb0x5CQ3GEwFZxJ0LGVqLBqNgiQiIJE8HCdylCfA9hwVfSM0JAZMfBJJQyQvZ6lcHrBT5CZby3wUSDQkJR5ejB8ZpLQve11sHKQ1NCliMDwroXW0ID4PHBh8plQpSED8JxOGxCyGEEwlTGeUJrXxnCDrJ+Qit+DcLTb4dC64ggwtIZiUJEHRTCDF2SQrjhJMLiM5NCDyIYwvZ6nULJVibC9nqdQvZ6GcI="),
+"format": 34359742487,
+"index_count": 144,
+"index_data": PackedByteArray("GgAbABwAGwAaAB0AGwAdAB4AGwAeAB8AHwAeACAAHwAgACEAIQAgACIAIgAgACMAIgAjACQAJAAjACUAJQAjACYAJQAmACcAJwAmACgAJwAoACkAKQAoACoAKQAqACsAKwAqACwAKwAsAC0ALQAsAC4ALQAuAC8ALwAuADAALwAwADEAMQAwADIAMQAyADMAAAABAAIAAQAAAAMAAQADAAQABAADAAUABAAFAAYABgAFAAcABwAFAAgABwAIAAkACQAIAAoACQAKAAsACwAKAAwACwAMAA0ADQAMAA4ADQAOAA8ADwAOABAADwAQABEAEQAQABIAEQASABMAEwASABQAEwAUABUAFQAUABYAFQAWABcAFwAWABgAFwAYABkA"),
+"lods": [7.804962, PackedByteArray("AAABAAIAAQAAAAMAAQADAAQABAADAAUABAAFAAYABgAFAAcABwAFAAgABwAIAAkACQAIAAoACQAKAAsACwAKAAwACwAMAA0ADQAMAA4ADQAOAA8ADwAOABAADwAQABEAEQAQABIAEQASABMAEwASABQAEwAUABUAFQAUABYAFQAWABcAFwAWABgAFwAYABkA")],
+"material": SubResource("StandardMaterial3D_n851i"),
+"name": "grass",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 52,
+"vertex_data": PackedByteArray("kzUvvgAAAADTEidA3AdRvwAAAAAAAAAAAAAAAAAAAAAAAAAAsnUuvwAAAADqpKVAdAt7vwAAAACnQCBATN7CvwAAAADZ6vRAFi+8vwAAAACs4Z5AyLYRwAAAAAAY6+pAzHwrwAAAAAAAACBBc75YwAAAAADBdxlB/UCEwAAAAAC+zUJBt/uYwAAAAAC+2TpBn3O7wAAAAAA1RmJBdO3NwAAAAABCCVlBhmT6wAAAAACF331BQiYFwQAAAAAhgnNBAAAgwQAAAABokIpBPIgmwQAAAAAv6IRBkYpFwQAAAAAb0pNBcopKwQAAAAAoyY1BjC1twQAAAABUjJpBKI9wwQAAAAANPZRBoh2LwQAAAACWoZ5B6feLwQAAAACmJ5hBAACgwQAAAAAAAKBBAACgwQAAAAC/d5lBi2oUwQAAAAAst7Q/AAAgwQAAAAAAAAAAge8SwQAAAAAAAAAAJtUYwQAAAABjKzNA+hsgwQAAAAAwdYRAal4hwQAAAADTEqc/LB8qwQAAAAB+EK1ArHMlwQAAAADspCVA4C0swQAAAADZ6nRA37I2wQAAAAC5tdJAnm81wQAAAAAAAKBAQxBBwQAAAAC8zcJA/Z9FwQAAAAADwPRA5txOwQAAAAAwRuJAJ6VWwQAAAAAcTQlBJplewQAAAACB3/1AxHdpwQAAAADR4BVBAABwwQAAAABmkApBY8V9wQAAAAAD5B9Bp2KBwQAAAAAb0hNBlZqJwQAAAADYKidBY0uLwQAAAABSjBpBjbSUwQAAAAB3lStB1I6VwQAAAACVoR5BAACgwQAAAACCEC1BAACgwQAAAAAAACBB/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/78=")
+}, {
+"aabb": AABB(-20, 0.09999999, 0, 18.451351, 1e-05, 18.45135),
+"attribute_data": PackedByteArray("E/7WQJK1B8GYFwVCAACAP/waw0AAAIA/IigJQU9pjsHXBjpBAmXWwSRFfUFHSQ3CNd6oQajjLMJh/dpBPHdJwkISCkLShmLC5qUGQqfoncAGSgtCv0gswaWsKUKkpHfCoO8SQjgyg8E6dR1CVd6twbWsKkLWbdXBbMNLQhs6hMI2XDpCbDP5wQI/TEI3SQzCRcFvQvJVisLCBmBCsoAZwtFcdUJMBiTCRISKQhQLjsLe8YVC5qsrwmqckUIEUDDC9nqdQkZJj8L2ep1CVd4xwg=="),
+"format": 34359742487,
+"index_count": 72,
+"index_data": PackedByteArray("AAABAAIAAQAAAAMAAQADAAQAAQAEAAUAAQAFAAYAAQAGAAcAAQAHAAgAAQAIAAkACQAIAAoACgAIAAsACgALAAwADAALAA0ADQALAA4ADgALAA8ADgAPABAAEAAPABEAEQAPABIAEQASABMAEwASABQAFAASABUAFAAVABYAFgAVABcAFwAVABgAFwAYABkA"),
+"material": SubResource("StandardMaterial3D_t4d0s"),
+"name": "road",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 26,
+"vertex_data": PackedByteArray("sW7av8vMzD37IhpAvDgHwcvMzD0AAAAAITrGv8vMzD0AAAAA71kLwMvMzD1l0ZhA0gA9wMvMzD3t8+FAQamAwMvMzD1dnBNB5JGrwMvMzD0yuDNBWn7ewMvMzD3XwFBBzEcMwcvMzD0NN2pBbM0IwcvMzD2E8sA/jYQNwcvMzD3xSz9AqGMswcvMzD1gq39BekkVwcvMzD1bbI1ALPofwcvMzD1Dx7hAy2ctwcvMzD3P+OBABQZPwcvMzD3oX4hBiFc9wcvMzD12qAJBm4NPwcvMzD01mBJBTpdzwcvMzD3ElI5BWJxjwcvMzD3RBSBBz0l5wcvMzD2FtipBo7uMwcvMzD0XWZJBghaIwcvMzD10ezJB2PCTwcvMzD2WMjdBAACgwcvMzD1dnJNBAACgwcvMzD1FxzhB/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/vw==")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_ccrst")
+
+[node name="noodhgvj" type="Node3D" unique_id=1336986481 node_paths=PackedStringArray("track_meshes")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.6421928)
+script = ExtResource("1_bkun3")
+track_meshes = [NodePath("road/roadRampLong/roadRampLong"), NodePath("road/roadRampLong/roadRampLong"), NodePath("road/roadRampLong3/roadRampLong"), NodePath("road/roadRampLong6/roadRampLong"), NodePath("road/roadRampLong7/roadRampLong"), NodePath("road/roadRampLong7/roadRampLong5/roadRampLong"), NodePath("road/roadRampLong5/roadRampLong"), NodePath("road/roadRampLong8/roadRampLong"), NodePath("road/roadCornerLarge/roadCornerLarge"), NodePath("road/roadRampLong10/roadRampLong"), NodePath("road/roadRampLong11/roadRampLong"), NodePath("road/roadRampLong12/roadRampLong"), NodePath("road/roadRampLong13/roadRampLong"), NodePath("road/roadRampLong13/roadRampLong"), NodePath("road/roadRampLong/roadCornerLarge2/roadCornerLarge"), NodePath("road/roadRampLong2/roadRampLong"), NodePath("road/roadRampLong7/roadRampLong"), NodePath("road/roadRampLong9/roadRampLong"), NodePath("road/roadCornerLarge3/roadCornerLarge"), NodePath("road/roadCornerLarge4/roadCornerLarge"), NodePath("road/roadRampLong4/roadRampLong")]
 
-[node name="roadRampLong" parent="." unique_id=952623234 instance=ExtResource("1_j3alc")]
-transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.43141, 7.8120813, -14.050406)
+[node name="road" type="Node3D" parent="." unique_id=500275814]
 
-[node name="roadRampLong3" parent="." unique_id=1367501349 instance=ExtResource("1_j3alc")]
-transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.3583183, 8.320398, -34.23136)
-
-[node name="roadRampLong2" parent="." unique_id=947234396 instance=ExtResource("1_j3alc")]
+[node name="roadRampLong2" type="Node3D" parent="road" unique_id=947234396]
 transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.469681, 7.4166374, 1.7322912)
 
-[node name="roadRampLong4" parent="." unique_id=1879851998 instance=ExtResource("1_j3alc")]
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong2" unique_id=778748777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadRampLong3" type="Node3D" parent="road" unique_id=1367501349]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.3583183, 8.320398, -34.23136)
+
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong3" unique_id=1045411145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadRampLong4" type="Node3D" parent="road" unique_id=1879851998]
 transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.219409, 9.253722, -65.255035)
 top_level = true
 
-[node name="roadRampLong5" parent="." unique_id=1447638459 instance=ExtResource("1_j3alc")]
-transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.127433, 9.729214, -84.204124)
-top_level = true
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong4" unique_id=788192891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
 
-[node name="roadRampLong6" parent="." unique_id=1845547887 instance=ExtResource("1_j3alc")]
+[node name="roadRampLong6" type="Node3D" parent="road" unique_id=1845547887]
 transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.2827625, 8.791956, -49.029953)
 top_level = true
 
-[node name="roadRampLong7" parent="." unique_id=1426012127 instance=ExtResource("1_j3alc")]
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong6" unique_id=341701225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadRampLong7" type="Node3D" parent="road" unique_id=1426012127]
 transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.386013, 7.8120813, -14.050406)
 
-[node name="roadRampLong8" parent="." unique_id=1261370045 instance=ExtResource("1_j3alc")]
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong7" unique_id=262293351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadRampLong5" type="Node3D" parent="road/roadRampLong7" unique_id=269815692]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.127433, 9.729214, -84.204124)
+top_level = true
+
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong7/roadRampLong5" unique_id=1096894625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadRampLong5" type="Node3D" parent="road" unique_id=1358969828]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.127433, 9.729214, -84.204124)
+top_level = true
+
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong5" unique_id=1928657345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadRampLong8" type="Node3D" parent="road" unique_id=1261370045]
 transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.312923, 8.320398, -34.23136)
 
-[node name="roadRampLong9" parent="." unique_id=1979619273 instance=ExtResource("1_j3alc")]
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong8" unique_id=1936708176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadRampLong9" type="Node3D" parent="road" unique_id=1979619273]
 transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.424282, 7.4166374, 1.7322912)
 
-[node name="roadRampLong10" parent="." unique_id=1345816011 instance=ExtResource("1_j3alc")]
-transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.174015, 9.253722, -65.255035)
-top_level = true
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong9" unique_id=1161977215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
 
-[node name="roadRampLong11" parent="." unique_id=209004275 instance=ExtResource("1_j3alc")]
-transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.082035, 9.729214, -84.204124)
-top_level = true
-
-[node name="roadRampLong12" parent="." unique_id=1797126805 instance=ExtResource("1_j3alc")]
-transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.237362, 8.791956, -49.029953)
-top_level = true
-
-[node name="roadCornerLarge" parent="." unique_id=467725631 instance=ExtResource("2_2ru8h")]
+[node name="roadCornerLarge" type="Node3D" parent="road" unique_id=467725631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.530064, 5.119151, 24.802933)
 top_level = true
 
-[node name="roadCornerLarge2" parent="." unique_id=1630402547 instance=ExtResource("2_2ru8h")]
-transform = Transform3D(-0.016970307, 0, -0.999856, 0, 1, 0, 0.999856, 0, -0.016970307, -15.812689, 5.159754, 47.942833)
+[node name="roadCornerLarge" type="MeshInstance3D" parent="road/roadCornerLarge" unique_id=1024479087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_21vem")
+
+[node name="roadRampLong10" type="Node3D" parent="road" unique_id=1345816011]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.174015, 9.253722, -65.255035)
 top_level = true
 
-[node name="roadCornerLarge3" parent="." unique_id=1456986258 instance=ExtResource("2_2ru8h")]
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong10" unique_id=966827990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadRampLong11" type="Node3D" parent="road" unique_id=209004275]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.082035, 9.729214, -84.204124)
+top_level = true
+
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong11" unique_id=831132731]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadRampLong12" type="Node3D" parent="road" unique_id=1797126805]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -35.237362, 8.791956, -49.029953)
+top_level = true
+
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong12" unique_id=1580421132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadRampLong13" type="Node3D" parent="road" unique_id=409116065]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.127433, 9.729214, -84.204124)
+top_level = true
+
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong13" unique_id=1819007023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadCornerLarge3" type="Node3D" parent="road" unique_id=1456986258]
 transform = Transform3D(-0.99989736, 0, 0.01432766, 0, 1, 0, -0.01432766, 0, -0.99989736, -38.177856, 8.017999, -70.949356)
 top_level = true
 
-[node name="roadCornerLarge4" parent="." unique_id=1965258607 instance=ExtResource("2_2ru8h")]
+[node name="roadCornerLarge" type="MeshInstance3D" parent="road/roadCornerLarge3" unique_id=780418576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_21vem")
+
+[node name="roadRampLong14" type="Node3D" parent="road" unique_id=2142560129]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.127433, 9.729214, -84.204124)
+top_level = true
+
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong14" unique_id=1531345264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
+[node name="roadCornerLarge4" type="Node3D" parent="road" unique_id=1965258607]
 transform = Transform3D(0.031294167, 0, 0.9995102, 0, 1, 0, -0.9995102, 0, 0.031294167, -28.62806, 7.9713163, -93.95389)
 top_level = true
 
+[node name="roadCornerLarge" type="MeshInstance3D" parent="road/roadCornerLarge4" unique_id=374522251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_21vem")
+
+[node name="roadRampLong" type="Node3D" parent="road" unique_id=952623234]
+transform = Transform3D(0.9999894, 0.0026463903, -0.0038059652, -0.0035680588, 0.9635502, -0.2675039, 0.0029593094, 0.26751462, 0.96354926, -6.43141, 7.8120813, -14.050406)
+
+[node name="roadCornerLarge5" type="Node3D" parent="road/roadRampLong" unique_id=1632014170]
+transform = Transform3D(0.031294167, 0, 0.9995102, 0, 1, 0, -0.9995102, 0, 0.031294167, -28.62806, 7.9713163, -93.95389)
+top_level = true
+
+[node name="roadCornerLarge" type="MeshInstance3D" parent="road/roadRampLong/roadCornerLarge5" unique_id=1430295603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_21vem")
+
+[node name="roadCornerLarge2" type="Node3D" parent="road/roadRampLong" unique_id=1630402547]
+transform = Transform3D(-0.016970307, 0, -0.999856, 0, 1, 0, 0.999856, 0, -0.016970307, -15.812689, 5.159754, 47.942833)
+top_level = true
+
+[node name="roadCornerLarge" type="MeshInstance3D" parent="road/roadRampLong/roadCornerLarge2" unique_id=1150831373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_21vem")
+
+[node name="roadRampLong" type="MeshInstance3D" parent="road/roadRampLong" unique_id=1226487847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.09999999, 6.5)
+mesh = SubResource("ArrayMesh_n0584")
+
 [node name="car" parent="." unique_id=202158835 instance=ExtResource("3_2ru8h")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3463016, 16.30939, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3463016, 32.627495, 0)
 
-[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1264025637]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9977083, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1868692313]
-transform = Transform3D(-9.881525, 0, 0, 0, 1, 0, 0, 0, 69.115135, -11.009373, 2.6694193, -2.7309418)
-shape = SubResource("BoxShape3D_6qx4q")
+[node name="InkOutline" type="Node" parent="." unique_id=648133763]
+script = ExtResource("4_abn58")
+shader = ExtResource("5_bkun3")
