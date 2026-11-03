@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://7q8ujbe57uix"]
+
+[ext_resource type="Script" uid="uid://bbw1cjfvswin2" path="res://ink_outline_all.gd" id="1_rs2i7"]
+[ext_resource type="Shader" uid="uid://cdxfhg7kogpnv" path="res://ink_outline.gdshader" id="2_qe7xw"]
+[ext_resource type="Script" uid="uid://cwx5qttyow64n" path="res://toon_sky.gd" id="3_dpwpl"]
+[ext_resource type="Shader" uid="uid://dvu8q513uheto" path="res://toon_sky.gdshader" id="4_k5kl0"]
+[ext_resource type="Script" uid="uid://bivbjf8p5a4ev" path="res://toon_world.gd" id="5_d6hgc"]
+[ext_resource type="Script" uid="uid://bxgc62xau1xcs" path="res://water_zone.gd" id="6_qe7xw"]
+
+[node name="efect" type="Node" unique_id=1859565689]
+
+[node name="InkOutline" type="Node" parent="." unique_id=215854015]
+script = ExtResource("1_rs2i7")
+shader = ExtResource("2_qe7xw")
+
+[node name="ToonSky" type="Node" parent="." unique_id=1360636513]
+script = ExtResource("3_dpwpl")
+preset = 1
+shader = ExtResource("4_k5kl0")
+
+[node name="ToonWorld" type="Node" parent="." unique_id=178909043 node_paths=PackedStringArray("targets")]
+script = ExtResource("5_d6hgc")
+targets = [null]
+apply_to_all = true
+
+[node name="WaterZone" type="Node3D" parent="." unique_id=1737364068]
+script = ExtResource("6_qe7xw")

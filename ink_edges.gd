@@ -19,6 +19,11 @@ extends Node
 @export_range(0.0, 1.0) var sketch_amount := 0.35
 @export var boil_fps := 8.0
 
+@export_group("Shore foam")
+@export var shore_foam := true                  # رغوة بيضاء بخط حبر حيث الماء يلامس الجدران (يحتاج water_zone.gd)
+@export_range(0.0, 1.5) var shore_height := 0.35
+@export var foam_color := Color(0.97, 0.97, 1.0)
+
 @export_group("Color grading")
 @export_range(0.3, 1.5) var exposure := 0.85          # أقل = أغمق
 @export_range(0.5, 1.8) var saturation := 1.15
@@ -37,6 +42,7 @@ extends Node
 
 var _mat: ShaderMaterial
 var _quad: MeshInstance3D
+var _water_t := 0.0
 
 
 func _ready() -> void:
@@ -76,8 +82,23 @@ func _process(_delta: float) -> void:
 	if _quad == null:
 		return
 	_quad.visible = enabled
+	_water_t -= _delta
+	if _water_t <= 0.0:
+		_water_t = 0.5
+		_sync_water()
 	if live_update:
 		_push()
+
+
+func _sync_water() -> void:
+	var level := -100000.0
+	if shore_foam:
+		var wz := get_tree().get_first_node_in_group("water_zone")
+		if wz != null and wz.get("water_level") != null:
+			level = float(wz.get("water_level"))
+	_mat.set_shader_parameter("water_level", level)
+	_mat.set_shader_parameter("shore_height", shore_height)
+	_mat.set_shader_parameter("foam_color", foam_color)
 
 
 func _push() -> void:

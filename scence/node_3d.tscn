@@ -1,11 +1,7 @@
 [gd_scene format=3 uid="uid://dwqdgq7pslxkd"]
 
 [ext_resource type="PackedScene" uid="uid://bpdg5q2h08hrk" path="res://scence/car.tscn" id="1_unsxm"]
-[ext_resource type="Script" uid="uid://bbw1cjfvswin2" path="res://ink_outline_all.gd" id="2_wr1sw"]
-[ext_resource type="Shader" uid="uid://cdxfhg7kogpnv" path="res://ink_outline.gdshader" id="3_8br82"]
-[ext_resource type="Script" uid="uid://cwx5qttyow64n" path="res://toon_sky.gd" id="4_cbnww"]
-[ext_resource type="Shader" uid="uid://dvu8q513uheto" path="res://toon_sky.gdshader" id="5_rsksa"]
-[ext_resource type="Script" uid="uid://bivbjf8p5a4ev" path="res://toon_world.gd" id="6_rsksa"]
+[ext_resource type="PackedScene" uid="uid://7q8ujbe57uix" path="res://scence/efect.tscn" id="2_gai4b"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gai4b"]
 
@@ -71,7 +67,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 0)
 material_override = SubResource("StandardMaterial3D_wr1sw")
 mesh = SubResource("BoxMesh_gyc6d")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D/MeshInstance3D2" unique_id=292887390]
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="StaticBody3D" unique_id=292887390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 0)
 shape = SubResource("BoxShape3D_g7b7a")
 
 [node name="MeshInstance3D3" type="MeshInstance3D" parent="StaticBody3D" unique_id=276238678]
@@ -79,7 +76,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 12.219805)
 material_override = SubResource("StandardMaterial3D_8br82")
 mesh = SubResource("BoxMesh_gyc6d")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D/MeshInstance3D3" unique_id=299576858]
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="StaticBody3D" unique_id=299576858]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 12.219805)
 shape = SubResource("BoxShape3D_gyc6d")
 
 [node name="MeshInstance3D4" type="MeshInstance3D" parent="StaticBody3D" unique_id=797950050]
@@ -87,7 +85,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.040775, 1, 12.219805)
 material_override = SubResource("StandardMaterial3D_cbnww")
 mesh = SubResource("BoxMesh_gyc6d")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D/MeshInstance3D4" unique_id=565091924]
+[node name="CollisionShape3D8" type="CollisionShape3D" parent="StaticBody3D" unique_id=565091924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.040775, 1, 12.219805)
 shape = SubResource("BoxShape3D_6qx4q")
 
 [node name="CollisionShape3D5" type="CollisionShape3D" parent="StaticBody3D" unique_id=579485589]
@@ -125,18 +124,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.994574, 1, -10.831898)
 material_override = SubResource("StandardMaterial3D_3dso1")
 mesh = SubResource("BoxMesh_gyc6d")
 
-[node name="efect" type="Node" parent="." unique_id=1091004878]
-
-[node name="InkOutline" type="Node" parent="efect" unique_id=978432792]
-script = ExtResource("2_wr1sw")
-shader = ExtResource("3_8br82")
-
-[node name="ToonSky" type="Node" parent="efect" unique_id=1201399500 node_paths=PackedStringArray("sun_light")]
-script = ExtResource("4_cbnww")
-sun_light = NodePath("")
-shader = ExtResource("5_rsksa")
-
-[node name="ToonWorld" type="Node" parent="efect" unique_id=656708569 node_paths=PackedStringArray("targets")]
-script = ExtResource("6_rsksa")
-targets = [NodePath("")]
-apply_to_all = true
+[node name="efect" parent="." unique_id=1859565689 instance=ExtResource("2_gai4b")]
