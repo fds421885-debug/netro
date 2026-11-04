@@ -1,7 +1,12 @@
 [gd_scene format=3 uid="uid://dwqdgq7pslxkd"]
 
 [ext_resource type="PackedScene" uid="uid://bpdg5q2h08hrk" path="res://scence/car.tscn" id="1_unsxm"]
-[ext_resource type="PackedScene" uid="uid://7q8ujbe57uix" path="res://scence/efect.tscn" id="2_gai4b"]
+[ext_resource type="Script" uid="uid://bbw1cjfvswin2" path="res://ink_outline_all.gd" id="2_3dso1"]
+[ext_resource type="Shader" uid="uid://cdxfhg7kogpnv" path="res://ink_outline.gdshader" id="3_h24l2"]
+[ext_resource type="Script" uid="uid://cwx5qttyow64n" path="res://toon_sky.gd" id="4_gieb5"]
+[ext_resource type="Shader" uid="uid://dvu8q513uheto" path="res://toon_sky.gdshader" id="5_mipk1"]
+[ext_resource type="Script" uid="uid://bivbjf8p5a4ev" path="res://toon_world.gd" id="6_swmev"]
+[ext_resource type="Script" uid="uid://bxgc62xau1xcs" path="res://water_zone.gd" id="7_kvcjm"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gai4b"]
 
@@ -124,4 +129,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.994574, 1, -10.831898)
 material_override = SubResource("StandardMaterial3D_3dso1")
 mesh = SubResource("BoxMesh_gyc6d")
 
-[node name="efect" parent="." unique_id=1859565689 instance=ExtResource("2_gai4b")]
+[node name="efect" type="Node" parent="." unique_id=1859565689]
+
+[node name="InkOutline" type="Node" parent="efect" unique_id=215854015]
+script = ExtResource("2_3dso1")
+shader = ExtResource("3_h24l2")
+
+[node name="ToonSky" type="Node" parent="efect" unique_id=1360636513]
+script = ExtResource("4_gieb5")
+preset = 1
+shader = ExtResource("5_mipk1")
+
+[node name="ToonWorld" type="Node" parent="efect" unique_id=178909043 node_paths=PackedStringArray("targets")]
+script = ExtResource("6_swmev")
+targets = [null]
+apply_to_all = true
+
+[node name="WaterZone" type="Node3D" parent="efect" unique_id=1737364068 node_paths=PackedStringArray("car")]
+script = ExtResource("7_kvcjm")
+car = NodePath("../../car")
