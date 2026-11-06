@@ -8,6 +8,7 @@ extends Camera3D
 @export var position_smooth := 10.0
 @export var vertical_smooth := 5.0        # نعومة الحركة الرأسية (تمنع ارتجاج الكاميرا في القفز والطلعات)
 @export var rotation_smooth := 7.0
+@export var velocity_smooth := 4.0         # نعومة تتبّع اتجاه الحركة (بتمنع تلويح الكاميرا لما العربية تحتك بالحيطة)
 @export_range(0.0, 1.0) var normal_velocity_follow := 0.1   # تتبع اتجاه الحركة في القيادة العادية
 @export_range(0.0, 1.0) var drift_velocity_follow := 0.5    # تتبعه وقت التفحيط (يبين جنب العربية)
 @export var base_fov := 70.0
@@ -16,6 +17,7 @@ extends Camera3D
 @export var engine_cam_shake := 0.35      # اهتزاز خفيف للكاميرا عند تشغيل وإطفاء المحرك (0 = إلغاء)
 
 var _dir: Vector3 = Vector3.FORWARD
+var _vel_dir: Vector3 = Vector3.FORWARD
 var _shake: float = 0.0
 var _shake_t: float = 0.0
 
@@ -31,6 +33,7 @@ func _ready() -> void:
 	var f: Vector3 = car.call("get_forward")
 	f.y = 0.0
 	_dir = f.normalized()
+	_vel_dir = _dir
 	global_position = car.global_position - _dir * distance + Vector3.UP * height
 	look_at(car.global_position + Vector3.UP * look_height, Vector3.UP)
 
@@ -49,9 +52,17 @@ func _physics_process(delta: float) -> void:
 
 	var target: Vector3 = fwd
 	var vel: Vector3 = Vector3(car.velocity.x, 0.0, car.velocity.z)
+	var vel_goal: Vector3 = fwd
+	if car_speed > 3.0 and vel.length() > 3.0:
+		vel_goal = vel.normalized()
+	# اتجاه الحركة بيتفلتر الأول، فأي ارتطام أو انزلاق على الحيطة ما بيلوّحش الكاميرا فجأة
+	_vel_dir = _vel_dir.lerp(vel_goal, 1.0 - exp(-velocity_smooth * delta))
+	if _vel_dir.length() < 0.01:
+		_vel_dir = vel_goal
+	_vel_dir = _vel_dir.normalized()
 	if car_speed > 3.0 and vel.length() > 3.0:
 		var follow: float = lerpf(normal_velocity_follow, drift_velocity_follow, car_drift)
-		target = fwd.lerp(vel.normalized(), follow).normalized()
+		target = fwd.lerp(_vel_dir, follow).normalized()
 
 	_dir = _dir.lerp(target, 1.0 - exp(-rotation_smooth * delta))
 	if _dir.length() < 0.01:

@@ -66,8 +66,8 @@ enum State { PLAY, SINK, WAIT }
 const RESET_ZERO := ["speed", "forward_speed", "stop_timer", "drift_amount", "drift_time",
 		"boost_timer", "_landing_timer", "_auto_drift_timer", "_wobble_vel", "_air_time",
 		"_pitch_pos", "_pitch_vel", "_roll_pos", "_roll_vel", "_squat", "_body_drop",
-		"_bounce_pos", "_bounce_vel", "steer_value"]
-const RESET_FALSE := ["drifting", "drift_requested", "drift_auto", "reverse_mode"]
+		"_bounce_pos", "_bounce_vel", "steer_value", "_wall_time"]
+const RESET_FALSE := ["drifting", "drift_requested", "drift_auto", "reverse_mode", "_grounded"]
 
 var _state := State.PLAY
 var _t := 0.0
@@ -235,7 +235,7 @@ func _physics_process(delta: float) -> void:
 
 func _record(delta: float) -> void:
 	_rec_t += delta
-	if _rec_t < record_interval or not car.is_on_floor():
+	if _rec_t < record_interval or not _car_on_ground():
 		return
 	_rec_t = 0.0
 	var p := car.global_position
@@ -246,6 +246,13 @@ func _record(delta: float) -> void:
 	_hist.append({"pos": p, "fwd": _flat_forward(), "acc": _acc})
 	if _hist.size() > 600:
 		_hist.pop_front()
+
+
+# العربية بقت بتمسك الأرض بأشعة الكفرات، فنسأل العربية نفسها
+func _car_on_ground() -> bool:
+	if car.has_method("is_grounded"):
+		return bool(car.call("is_grounded"))
+	return car.is_on_floor()
 
 
 func _flat_forward() -> Vector3:

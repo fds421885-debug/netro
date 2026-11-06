@@ -19,7 +19,8 @@ var state: State = State.OFF
 @export var front_right_wheel: Node3D
 @export var rear_left_wheel: Node3D
 @export var rear_right_wheel: Node3D
-@export var wheel_radius := 0.35
+@export var wheel_radius := 0.3          # نصف قطر الكفر (بيتحسب تلقائي من موديل الكفر لو auto_wheel_radius شغال)
+@export var auto_wheel_radius := true
 @export var front_steer_angle := 25.0
 @export var rear_steer_angle := 8.0
 @export var wheel_steer_smooth := 10.0
@@ -94,9 +95,27 @@ var state: State = State.OFF
 
 @export_group("Physics")
 @export var gravity := 30.0
-@export var floor_snap := 0.6            # بيلزّق العربية بالمضمار ويمنع الطيران عند الحواف
-@export var max_climb_angle := 55.0       # أقصى ميل تقدر العربية تطلعه (بالدرجات)، أكتر منه يعتبر حيطة
-@export var floor_stick := 2.0           # ضغطة خفيفة على الأرض عشان العربية ما تطيرش على النزلات
+# (floor_snap و floor_stick اتشالوا: العربية دلوقتي بتلزق بالأرض عن طريق أشعة الكفرات، شوف ride_stick)
+@export var max_climb_angle := 55.0       # أقصى ميل تعتبره الكفرات أرض (بالدرجات)، أكتر منه يعتبر حيطة
+
+@export_group("Bot")
+@export var is_bot := false              # لو شغال: العربية بتتحكم فيها بوت (BotDriver) بدل اللمس والكيبورد. باقي الفيزياء نفس اللاعب بالظبط
+@export_enum("سهل جدا", "سهل", "متوسط", "محترف", "أسطوري") var bot_difficulty := 2   # مستوى البوت (بيشتغل لو is_bot)
+@export var bot_active := true           # البوت شغّال
+@export var bot_start_delay := 0.0       # ثواني ينتظرها البوت قبل ما يتحرك
+@export var bot_debug_draw := false      # يرسم مسار البوت (للتجربة)
+@export var bot_allow_drift := true      # يسمح للبوت بالتفحيط (حسب المستوى)
+@export var bot_full_speed := true        # البوت بسرعة اللاعب القصوى بالظبط (المستوى بيفرق في اللفات والأخطاء والتفحيط). اقفله لو عايز المستويات الأبطأ تمشي أبطأ
+@export var cars_collide := false        # false: العربيات تعدّي من بعض (مفيش تكدّس ولا تعليق ولا نفخ). true: تتصادم
+@export var bot_cap_decel := 18.0        # سرعة تهدئة البوت لما يطلع من سرعة اللفة (م/ث²)
+
+@export_group("Auto Collider")
+@export var auto_collider := true        # يعمل كوليدر على شكل الموديل بالظبط وقت التشغيل (Convex Hull من المجسم)
+@export var collider_include_wheels := true   # يدخل الكفرات في الشكل عشان ما تدخلش في الحيطان
+@export var collider_clearance := 0.3    # أقل ارتفاع لقاع الكوليدر فوق الأرض (م). المطبات والحواف الأقل منه الكفرات بتعدّيها والهيكل ما بيلمسهاش
+@export_range(0.0, 70.0, 1.0) var collider_approach_angle := 30.0   # قاع المقدمة والمؤخرة بيطلع بالزاوية دي (زي زاوية الاقتراب في العربيات) عشان ما يخبطش في بداية الطلعات
+@export var collider_disable_legacy := true   # يقفل أي CollisionShape3D قديم موجود على العربية (زي الكابسول)
+@export var show_collider := false       # يرسم الكوليدر بخطوط حمرا عشان تتأكد إنه مظبوط على الموديل
 
 @export_group("Suspension & Landing")
 @export var susp_ray_up := 0.5           # الشعاع بيبدأ من فوق الكفر بالمسافة دي
@@ -118,6 +137,17 @@ var state: State = State.OFF
 @export var wobble_counter := 3.0        # سرعة زواله لو اللاعب عدّل العربية
 @export var landing_drift_time := 3.0    # بعد الهبوط القوي: أي لفة يمين أو يسار تفحّط تلقائي لمدة (ثانية)
 @export var air_grace := 0.12            # مهلة قبل ما تتحسب العربية في الهواء (تمنع اعتبار الطلعة نطة)
+
+@export var wheel_samples := 3           # عدد أشعة كل كفر. أكتر من واحد = الكفر يعدّي فوق المطبات الصغيرة والشقوق زي كفر حقيقي (1 = شعاع واحد)
+@export var ride_follow := 30.0          # سرعة تتبّع الهيكل لارتفاع الأرض (بعد ما الكفرات تمتص المطبة)
+@export var ride_look_ahead := 0.025     # بالثواني: الأرض بتتقاس قدام العربية بالمسافة دي عشان الهيكل ما يتأخرش عن بداية الطلعات (0 = إلغاء)
+@export var ride_deadband := 0.04        # المطبات الأقل من كده (م) الكفرات بتمتصها والهيكل نفسه ما بيتحركش
+@export var ride_max_speed := 15.0        # أقصى سرعة رأسية لتصحيح الارتفاع (م/ث)
+@export var ride_stick := 0.25           # مسافة إضافية تحت الكفر تفضل العربية ملزوقة فيها (على القمم والنزلات)
+@export var min_grounded_wheels := 2     # أقل عدد كفرات لامسة عشان تتحسب العربية على الأرض
+@export var ground_normal_smooth := 40.0 # سرعة تتبّع ميل الأرض (الشكل بيتنعّم لوحده بعدها في body_tilt_follow)
+@export var wall_slide_assist := true    # العربية تنزلق على الحيطة بنعومة بدل ما تخبط فيها كل فريم
+@export var wall_push := 0.8             # دفعة خفيفة بعيد عن الحيطة (م/ث) بتقطع الاحتكاك المستمر
 
 @export_group("Engine Shake")
 @export var engine_shake_enabled := true
@@ -194,6 +224,19 @@ var _landing_timer := 0.0
 var _landing_total := 1.0
 var _wobble_vel := 0.0
 var _ground_up := Vector3.UP
+var _ground_n := Vector3.UP             # ميل الأرض تحت العربية (من أشعة الكفرات، ناعم)
+var _ride_y := 0.0                      # ارتفاع الأرض المطلوب لأصل العربية
+var _probe_grounded := false
+var _probe_hits := 0
+var _probe_colliders: Array = []
+var _wall_normal := Vector3.ZERO
+var _wall_time := 0.0
+var _collider_node: CollisionShape3D
+var bot_left := false                   # بيتحدد من BotDriver لو is_bot
+var bot_speed_cap := 0.0                # سقف سرعة من BotDriver (0 = من غير سقف)
+var bot_right := false
+var _ray_exclude: Array[RID] = []       # أشعة الكفرات ما بتشوفش العربيات التانية
+var _exclude_timer := 0.0
 var _tilt_up := Vector3.UP
 var _prev_forward_speed := 0.0
 var _prev_yaw := 0.0
@@ -223,10 +266,17 @@ var _rear_yaw := 0.0
 
 
 func _ready() -> void:
-	floor_snap_length = floor_snap
-	floor_max_angle = deg_to_rad(max_climb_angle)
-	floor_constant_speed = true
+	# الكفرات هي اللي بتمسك الأرض (أشعة)، والكوليدر بتاع الهيكل بيحمي من الحيطان بس، فالحركة "عائمة"
+	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	add_to_group("race_car")
+	if not cars_collide:
+		# العربيات على طبقة خاصة ومش بتصطدم ببعض، لكن بتصطدم بالمضمار والجدران
+		collision_layer = 2
+		collision_mask = 0xFFFFFFFF & ~2
+	_refresh_ray_exclude()
 	_setup_wheels()
+	_detect_wheel_radius()
+	_build_auto_collider()
 	if body != null:
 		_body_base = body.transform.basis
 		_body_base_origin = body.transform.origin
@@ -261,14 +311,170 @@ func _setup_wheels() -> void:
 				"ss": ss,
 				"pos": 0.0,
 				"vel": 0.0,
-				"rest_dist": -1.0,
 				"hit": false,
 				"point": Vector3.ZERO,
+				"contact_y": 0.0,
+				"normal": Vector3.UP,
 			})
 
 
 func get_forward() -> Vector3:
 	return global_transform.basis.z if invert_direction else -global_transform.basis.z
+
+
+func is_grounded() -> bool:
+	return _grounded
+
+
+# يصفّر حركة العربية بالكامل (للبوت بعد الرجوع للمضمار، أو أي إعادة وضع)
+func reset_motion() -> void:
+	velocity = Vector3.ZERO
+	speed = 0.0
+	forward_speed = 0.0
+	stop_timer = 0.0
+	drift_amount = 0.0
+	drift_time = 0.0
+	boost_timer = 0.0
+	boost_mult_now = 1.0
+	drift_level = 0
+	reverse_mode = false
+	drift_requested = false
+	drift_auto = false
+	_landing_timer = 0.0
+	_auto_drift_timer = 0.0
+	_wobble_vel = 0.0
+	_air_time = 0.0
+	_grounded = false
+	_pitch_pos = 0.0
+	_pitch_vel = 0.0
+	_roll_pos = 0.0
+	_roll_vel = 0.0
+	_bounce_pos = 0.0
+	_bounce_vel = 0.0
+	_body_drop = 0.0
+	steer_value = 0.0
+	confirmed_dir = 0
+	single_dir = 0
+	if drifting:
+		drifting = false
+		drift_changed.emit(false)
+	if has_method("reset_physics_interpolation"):
+		call("reset_physics_interpolation")
+
+
+# نصف قطر الكفر الحقيقي من موديله
+func _detect_wheel_radius() -> void:
+	if not auto_wheel_radius:
+		return
+	var sum := 0.0
+	var count := 0
+	for w in _wheels:
+		var mi := w["node"] as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var aabb := mi.mesh.get_aabb()
+		var sc := mi.global_transform.basis.get_scale()
+		var r := maxf(aabb.size.y * sc.y, aabb.size.z * sc.z) * 0.5
+		if r > 0.05:
+			sum += r
+			count += 1
+	if count > 0:
+		wheel_radius = sum / float(count)
+
+
+# =====================================================
+#  الكوليدر التلقائي: Convex Hull بيتعمل من مجسم العربية نفسه
+# =====================================================
+func _collect_meshes(n: Node, out: Array[MeshInstance3D]) -> void:
+	if n is MeshInstance3D:
+		out.append(n as MeshInstance3D)
+	for c in n.get_children():
+		_collect_meshes(c, out)
+
+
+func _build_auto_collider() -> void:
+	if not auto_collider:
+		return
+
+	if collider_disable_legacy:
+		for c in get_children():
+			var old := c as CollisionShape3D
+			if old != null:
+				old.disabled = true
+
+	var meshes: Array[MeshInstance3D] = []
+	_collect_meshes(body if body != null else self, meshes)
+
+	var wheel_nodes: Array = []
+	for w in _wheels:
+		wheel_nodes.append(w["node"])
+
+	var inv := global_transform.affine_inverse()
+	var pts := PackedVector3Array()
+
+	# حدود الكفرات طوليا: بعدها قاع الكوليدر بيطلع بزاوية الاقتراب
+	var fwd_local := Vector3(0.0, 0.0, 1.0) if invert_direction else Vector3(0.0, 0.0, -1.0)
+	var front_z := 0.8
+	var rear_z := -0.8
+	if not _wheels.is_empty():
+		front_z = -1000.0
+		rear_z = 1000.0
+		for w in _wheels:
+			var rl: Vector3 = w["rest_local"]
+			var zf := rl.dot(fwd_local)
+			front_z = maxf(front_z, zf)
+			rear_z = minf(rear_z, zf)
+	front_z += wheel_radius * 0.8
+	rear_z -= wheel_radius * 0.8
+	var approach := tan(deg_to_rad(collider_approach_angle))
+
+	for mi in meshes:
+		if mi.mesh == null:
+			continue
+		if not collider_include_wheels and wheel_nodes.has(mi):
+			continue
+		var xf := inv * mi.global_transform
+		var src := PackedVector3Array()
+		var hull := mi.mesh.create_convex_shape(true, false)
+		if hull != null:
+			src = hull.points
+		else:
+			src = mi.mesh.get_faces()
+		for p in src:
+			var q := xf * p
+			var along := q.dot(fwd_local)
+			var over := maxf(maxf(along - front_z, rear_z - along), 0.0)
+			q.y = maxf(q.y, collider_clearance + over * approach)   # القاع بيفضل فوق الأرض، فالمطبات الصغيرة ما بتلمسه
+			pts.append(q)
+
+	var shape: Shape3D
+	if pts.size() >= 4:
+		var convex := ConvexPolygonShape3D.new()
+		convex.points = pts
+		shape = convex
+	else:
+		push_warning("car: ما لقيت مجسمات أعمل منها كوليدر، هعمل صندوق بسيط")
+		var box := BoxShape3D.new()
+		box.size = Vector3(1.2, 0.6, 2.6)
+		shape = box
+
+	var cs := CollisionShape3D.new()
+	cs.name = "AutoBodyCollider"
+	cs.shape = shape
+	if shape is BoxShape3D:
+		cs.position = Vector3(0.0, collider_clearance + 0.3, 0.0)
+	add_child(cs)
+	_collider_node = cs
+
+	if show_collider:
+		var dbg := MeshInstance3D.new()
+		dbg.mesh = shape.get_debug_mesh()
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(1.0, 0.15, 0.15)
+		mat.no_depth_test = true
+		dbg.material_override = mat
+		cs.add_child(dbg)
 
 
 # =====================================================
@@ -293,6 +499,8 @@ func _set_engine(on: bool) -> void:
 #  اللمس والماوس
 # =====================================================
 func _input(event: InputEvent) -> void:
+	if is_bot:
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_on_press(event.index, event.position)
@@ -364,14 +572,19 @@ func _physics_process(delta: float) -> void:
 
 # ---------------- قراءة الإدخال ----------------
 func _read_input(delta: float) -> void:
-	left_down = touches.values().has(-1)
-	right_down = touches.values().has(1)
+	if is_bot:
+		# البوت بيدوس "يمين" و"يسار" بنفس الطريقة اللي اللاعب بيلمس بيها نصفي الشاشة
+		left_down = bot_left
+		right_down = bot_right
+	else:
+		left_down = touches.values().has(-1)
+		right_down = touches.values().has(1)
 
-	if use_keyboard:
-		if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
-			left_down = true
-		if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
-			right_down = true
+		if use_keyboard:
+			if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+				left_down = true
+			if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+				right_down = true
 
 	var both := left_down and right_down
 
@@ -452,8 +665,12 @@ func _update_speed(delta: float) -> void:
 			speed = move_toward(speed, floor_speed, drift_speed_loss * delta)
 	else:
 		var cap := max_speed * surface_top * (boost_mult_now if boost_timer > 0.0 else 1.0)
+		var cap_decel := 6.0 * surface_rolling
+		if is_bot and bot_speed_cap > 0.0:
+			cap = minf(cap, bot_speed_cap)
+			cap_decel = bot_cap_decel
 		if speed > cap:
-			speed = move_toward(speed, cap, 6.0 * surface_rolling * delta)
+			speed = move_toward(speed, cap, cap_decel * delta)
 		else:
 			var ratio := clampf(speed / cap, 0.0, 1.0)
 			var a := acceleration * maxf(1.0 - ratio * ratio, 0.08)
@@ -554,8 +771,8 @@ func _update_steering(delta: float) -> void:
 
 # ---------------- الحركة الفعلية ----------------
 func _update_velocity(delta: float) -> void:
-	var on_floor := is_on_floor()
-	var n := get_floor_normal() if on_floor else Vector3.UP
+	var on_ground := _grounded
+	var n := _ground_n if on_ground else Vector3.UP
 
 	# اتجاه العربية على مستوى الأرض نفسه، فبيتبع الطلعة والنزلة بدل ما يخبط فيها
 	var fwd_h := get_forward()
@@ -593,11 +810,30 @@ func _update_velocity(delta: float) -> void:
 	if not engine_on:
 		speed = move_toward(speed, 0.0, absf(lat_v) * slide_scrub * delta)
 
+	# حيطة لمستها في الفريم اللي فات: نشيل الجزء اللي رايح فيها من الحركة المطلوبة قبل ما نتحرك،
+	# فالعربية بتنزلق عليها بنعومة بدل ما تتدفع وترجع كل فريم (ده سبب الإحساس بالتعليق في اللفات)
+	if _wall_time > 0.0:
+		_wall_time -= delta
+		if wall_slide_assist:
+			var v_try := fwd * long_v + right * lat_v
+			var into := -v_try.dot(_wall_normal)
+			if into > 0.0:
+				v_try += _wall_normal * (into + wall_push)
+				long_v = v_try.dot(fwd)
+				lat_v = v_try.dot(right)
+
 	v_t = fwd * long_v + right * lat_v
 
-	if on_floor:
-		# ماشية على الأرض: السرعة موازية للسطح + ضغطة خفيفة عليه عشان تفضل ملزوقة
-		velocity = v_t - n * floor_stick
+	if on_ground:
+		# ماشية على الأرض: السرعة موازية للسطح. الارتفاع بيتصحح بس لو المطبة أكبر من اللي الكفرات بتمتصه
+		var err := (_ride_y - global_position.y) - v_t.y * delta   # اللي فاضل بعد ما نمشي مع ميل الأرض
+		var corr := 0.0
+		if err > ride_deadband:
+			corr = err - ride_deadband
+		elif err < -ride_deadband:
+			corr = err + ride_deadband
+		var up_v := clampf(corr * ride_follow, -ride_max_speed, ride_max_speed)
+		velocity = v_t + Vector3.UP * up_v
 	else:
 		# في الهواء (بعد قفزة من حافة مثلا): جاذبية فقط
 		velocity = v_t + v_n + Vector3(0.0, -gravity * delta, 0.0)
@@ -605,49 +841,52 @@ func _update_velocity(delta: float) -> void:
 	var vy_before := velocity.y
 	move_and_slide()
 
-	var now_grounded := is_on_floor()
-	if now_grounded:
+	# الكفرات بتحدد هل العربية على الأرض ولا لأ (من الوضع بعد الحركة)
+	_probe_ground(delta)
+	if _probe_grounded:
 		if _air_time > air_grace:
 			_on_landed(maxf(-vy_before, 0.0))
 		_air_time = 0.0
 	else:
 		_air_time += delta
-	_grounded = now_grounded
+	_grounded = _probe_grounded
 
 	forward_speed = velocity.dot(fwd)
 
-	# حيطة حقيقية بس (عمودية ومواجهة لاتجاه الحركة). الطلعات والنزلات مش حيطان.
+	# الحيطان: نحفظ اتجاهها للفريم الجاي، وحيطة قدامية بس هي اللي تبطّئ (الطلعات والنزلات مش حيطان)
+	var wall_n := Vector3.ZERO
+	var head_on := false
+	var move_dir := fwd_h * signf(speed)
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
 		var cn := c.get_normal()
-		var move_dir := fwd_h * signf(speed)
+		if absf(cn.y) < 0.5:
+			wall_n += Vector3(cn.x, 0.0, cn.z)
 		if cn.y < 0.3 and cn.dot(move_dir) < -0.5:
-			if not _try_step_up(move_dir):
-				speed = lerpf(speed, forward_speed, 0.3)
-			break
+			head_on = true
+	if wall_n.length_squared() > 0.0001:
+		_wall_normal = wall_n.normalized()
+		_wall_time = 0.15
+	if head_on:
+		if not _try_step_up(move_dir):
+			speed = lerpf(speed, forward_speed, 0.3)
 
 
 # ---------------- الطبيعة: الميل والأسطح ----------------
 func _compute_slope_accel() -> float:
-	if not is_on_floor():
+	if not _grounded:
 		return 0.0
-	var n := get_floor_normal()
+	var n := _ground_n
 	var g := Vector3.DOWN * gravity
 	var g_slope := g - n * g.dot(n)               # مركّبة الجاذبية الموازية للأرض
 	return g_slope.dot(get_forward()) * slope_influence   # موجب = نزلة قدام، سالب = طلعة
 
 
 func _update_surface() -> void:
-	if not is_on_floor():
+	if not _grounded or _probe_colliders.is_empty():
 		return
-	var checked := false
 	var found := ""
-	for i in get_slide_collision_count():
-		var c := get_slide_collision(i)
-		if c.get_normal().y < 0.5:
-			continue
-		checked = true
-		var col := c.get_collider()
+	for col in _probe_colliders:
 		if col is Node:
 			var node: Node = col
 			if node.has_meta("surface") and SURFACES.has(str(node.get_meta("surface"))):
@@ -656,8 +895,6 @@ func _update_surface() -> void:
 				for key in SURFACES:
 					if node.is_in_group(str(key)):
 						found = str(key)
-	if not checked:
-		return
 	if found == "":
 		found = "asphalt"
 	if found != surface_name:
@@ -714,11 +951,7 @@ func _update_suspension(delta: float) -> void:
 	if _wheels.is_empty():
 		return
 
-	var space := get_world_3d().direct_space_state
 	var air := _in_air()
-	var calibrate := _grounded and get_floor_normal().y > 0.99
-	var still := calibrate and absf(forward_speed) < 0.3 and absf(_bounce_pos) < 0.01 and _step_offset < 0.01
-	var all_hit := true
 	var known := _dyn_lower()                           # نزول الهيكل المقصود (سرعة / ارتداد / طلوع حجر)
 	var excess_sum := 0.0
 	var excess_n := 0
@@ -728,49 +961,26 @@ func _update_suspension(delta: float) -> void:
 		var parent := node.get_parent() as Node3D
 		var origin: Vector3 = w["origin"]
 		var anchor: Vector3
-		var down := Vector3.DOWN
+		var up_y := 1.0
 		if parent != null:
-			# الشعاع بيطلع من مكان الكفر على الهيكل نفسه وبيتجه لتحت بمحور الهيكل،
-			# فالطلعة والنزلة ما بتتحسبش مسافة زيادة (يعني ما بيتفتحش الكفر)
 			anchor = parent.global_transform * origin
-			down = -parent.global_transform.basis.y.normalized()
+			up_y = maxf(parent.global_transform.basis.y.normalized().y, 0.5)
 		else:
 			var rl: Vector3 = w["rest_local"]
 			anchor = global_transform * rl
 
-		var from := anchor - down * susp_ray_up
-		var rest: float = w["rest_dist"]
-		var reach := susp_ray_up + maxf(rest, wheel_radius) + susp_max_droop
-		var query := PhysicsRayQueryParameters3D.create(from, from + down * reach)
-		query.exclude = [get_rid()]
-		var result := space.intersect_ray(query)
-
 		var target := -susp_max_droop          # مفيش أرض تحت الكفر: يتمدد لتحت
-		if result.is_empty():
-			w["hit"] = false
-			all_hit = false
-		else:
-			var point: Vector3 = result["position"]
-			var dist := from.distance_to(point) - susp_ray_up   # المسافة بين الكفر والأرض
-			w["hit"] = true
-			w["point"] = point
-			if rest < 0.0 and calibrate:
-				rest = dist
-				w["rest_dist"] = dist
-			elif still and rest >= 0.0:
-				rest = lerpf(rest, dist, 0.1)       # تصحيح تلقائي لوضع الكفر الطبيعي وهي واقفة
-				w["rest_dist"] = rest
-			if rest >= 0.0:
-				# انتقال الحمل: الفرملة تنزّل المقدمة، والتسارع ينزّل المؤخرة، واللف ينزّل الجنب الخارجي
-				var transfer := 0.0
-				if not air:
-					transfer = -_a_long_n * float(w["fs"]) * susp_long_transfer \
-						- float(w["ss"]) * _a_lat_n * susp_lat_transfer
-				target = clampf(rest - dist - known + transfer, -susp_max_droop, susp_max_compress)
-				excess_sum += dist - rest + known
-				excess_n += 1
-			else:
-				target = 0.0
+		if bool(w["hit"]):
+			# مسافة مركز الكفر عن نقطة التلامس (الكفر بيعدّي فوق المطبات الصغيرة بفضل أشعته المتعددة)
+			var dist := (anchor.y - float(w["contact_y"])) / up_y
+			# انتقال الحمل: الفرملة تنزّل المقدمة، والتسارع ينزّل المؤخرة، واللف ينزّل الجنب الخارجي
+			var transfer := 0.0
+			if not air:
+				transfer = -_a_long_n * float(w["fs"]) * susp_long_transfer \
+					- float(w["ss"]) * _a_lat_n * susp_lat_transfer
+			target = clampf(wheel_radius - dist - known + transfer, -susp_max_droop, susp_max_compress)
+			excess_sum += dist - wheel_radius + known
+			excess_n += 1
 
 		# نابض + مخمّد لكل كفر لوحده
 		var pos: float = w["pos"]
@@ -786,31 +996,168 @@ func _update_suspension(delta: float) -> void:
 		w["pos"] = pos
 		w["vel"] = vel
 
-	# على الطلعات الهيكل بينزل شوية عشان الكفرات تفضل لامسة الأرض بدل ما تتفتح
+	# الهيكل (الشكل بس) بينزل شوية بقدر الفرق بين مكانه ومكان الأرض عشان الكفرات تفضل لامسة الأرض
 	if air:
 		_body_drop = lerpf(_body_drop, 0.0, 1.0 - exp(-6.0 * delta))
-	elif still:
-		_body_drop = lerpf(_body_drop, 0.0, 0.1)
 	elif excess_n >= 3:
 		var mean_excess := excess_sum / float(excess_n)
 		_body_drop = clampf(_body_drop + mean_excess * (1.0 - exp(-8.0 * delta)), 0.0, 0.6)
 
-	# ميل الأرض تحت العربية من نقاط تلامس الكفرات الأربعة
-	if air:
-		_ground_up = Vector3.UP
-	elif _grounded:
-		var up := get_floor_normal()
-		if _wheels.size() == 4 and all_hit:
-			var d1: Vector3 = Vector3(_wheels[0]["point"]) - Vector3(_wheels[3]["point"])
-			var d2: Vector3 = Vector3(_wheels[1]["point"]) - Vector3(_wheels[2]["point"])
-			var nn := d1.cross(d2)
-			if nn.length() > 0.001:
-				nn = nn.normalized()
-				if nn.y < 0.0:
-					nn = -nn
-				if nn.angle_to(Vector3.UP) < deg_to_rad(40.0):
-					up = nn
-		_ground_up = up
+	_ground_up = Vector3.UP if air else _ground_n
+
+
+# كل كفر لوحده: أشعة (مقدمة / وسط / مؤخرة الكفر) بنحسب منها أعلى نقطة لازم يرتفع لها مركز الكفر،
+# يعني الكفر بيغلّف المطبات الصغيرة والشقوق زي الكفر الحقيقي.
+func _wheel_contact(w: Dictionary, shift: Vector3, fwd: Vector3, space: PhysicsDirectSpaceState3D) -> Dictionary:
+	var rest_local: Vector3 = w["rest_local"]
+	var anchor := global_transform * rest_local + shift
+	var min_ny := cos(deg_to_rad(max_climb_angle))
+	var samples := maxi(wheel_samples, 1)
+	var reach := susp_ray_up + wheel_radius + susp_max_droop + ride_stick
+
+	var found := false
+	var best_c := 0.0
+	var best_normal := Vector3.UP
+	var best_col: Object = null
+
+	for k in range(samples):
+		var dx := 0.0
+		if samples > 1:
+			dx = lerpf(-0.7, 0.7, float(k) / float(samples - 1)) * wheel_radius
+		var from := anchor + fwd * dx + Vector3.UP * susp_ray_up
+		var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * reach)
+		query.exclude = _ray_exclude
+		var res := space.intersect_ray(query)
+		if res.is_empty():
+			continue
+		var nrm: Vector3 = res["normal"]
+		if nrm.y < 0.0:
+			nrm = -nrm                      # وش خلفي في المجسم: نعتبره نفس السطح
+		if nrm.y < min_ny:
+			continue                        # ده حيطة مش أرض
+		var hit_pos: Vector3 = res["position"]
+		# مركز الكفر لازم يبقى فوق النقطة دي بقدر ما الدايرة تسمح
+		var c := hit_pos.y + sqrt(maxf(wheel_radius * wheel_radius - dx * dx, 0.0))
+		if not found or c > best_c:
+			found = true
+			best_c = c
+			best_normal = nrm
+			best_col = res["collider"]
+
+	return {
+		"ok": found,
+		"contact_y": best_c - wheel_radius,
+		"normal": best_normal,
+		"collider": best_col,
+		"x": anchor.x,
+		"z": anchor.z,
+		"ride": best_c - wheel_radius + wheel_radius - rest_local.y,
+	}
+
+
+# ارتفاع وميل الأرض من نتيجة الكفرات (بنرجع ride و normal)
+func _ground_from_contacts(list: Array) -> Dictionary:
+	var ride_sum := 0.0
+	var normal_sum := Vector3.ZERO
+	var points: Array = []
+	var count := 0
+	for r in list:
+		var c: Dictionary = r
+		if not bool(c["ok"]):
+			continue
+		count += 1
+		ride_sum += float(c["ride"])
+		normal_sum += Vector3(c["normal"])
+		points.append(Vector3(float(c["x"]), float(c["contact_y"]), float(c["z"])))
+	if count < 2:
+		return {"ok": false}
+
+	var n := normal_sum.normalized()
+	var plane_n := Vector3.ZERO
+	if list.size() == 4 and count == 4:
+		# محور الميل من القطرين (نفس نظام الأربع كفرات)
+		var d1: Vector3 = Vector3(points[0]) - Vector3(points[3])
+		var d2: Vector3 = Vector3(points[1]) - Vector3(points[2])
+		plane_n = d1.cross(d2)
+	elif count == 3:
+		var e1: Vector3 = Vector3(points[1]) - Vector3(points[0])
+		var e2: Vector3 = Vector3(points[2]) - Vector3(points[0])
+		plane_n = e1.cross(e2)
+	if plane_n.length() > 0.001:
+		plane_n = plane_n.normalized()
+		if plane_n.y < 0.0:
+			plane_n = -plane_n
+		if plane_n.angle_to(Vector3.UP) <= deg_to_rad(max_climb_angle):
+			n = plane_n
+	return {"ok": true, "ride": ride_sum / float(count), "normal": n}
+
+
+func _refresh_ray_exclude() -> void:
+	_ray_exclude.clear()
+	_ray_exclude.append(get_rid())
+	for n in get_tree().get_nodes_in_group("race_car"):
+		var other := n as CollisionObject3D
+		if other != null and other != self:
+			_ray_exclude.append(other.get_rid())
+
+
+func _probe_ground(delta: float) -> void:
+	_exclude_timer -= delta
+	if _exclude_timer <= 0.0:
+		_exclude_timer = 0.5
+		_refresh_ray_exclude()
+
+	_probe_hits = 0
+	_probe_colliders.clear()
+
+	if _wheels.is_empty():
+		_probe_grounded = false
+		return
+
+	var space := get_world_3d().direct_space_state
+	var fwd := get_forward()
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+
+	# 1) مكان العربية الحالي: الشكل (الكفرات) + هل هي على الأرض + نوع السطح
+	var now_list: Array = []
+	for w in _wheels:
+		var c := _wheel_contact(w, Vector3.ZERO, fwd, space)
+		now_list.append(c)
+		if bool(c["ok"]):
+			w["hit"] = true
+			w["contact_y"] = c["contact_y"]
+			w["normal"] = c["normal"]
+			w["point"] = Vector3(float(c["x"]), float(c["contact_y"]), float(c["z"]))
+			_probe_hits += 1
+			if c["collider"] != null:
+				_probe_colliders.append(c["collider"])
+		else:
+			w["hit"] = false
+
+	_probe_grounded = _probe_hits >= min_grounded_wheels
+
+	var new_n := Vector3.UP
+	if _probe_grounded:
+		var ground := _ground_from_contacts(now_list)
+
+		# 2) الأرض قدام العربية بمسافة حركة لحظة صغيرة: الهيكل بيتحرك لمكانها، فمبيتأخرش عن بداية الطلعات
+		var vel_h := Vector3(velocity.x, 0.0, velocity.z)
+		if ride_look_ahead > 0.0 and vel_h.length() > 1.0:
+			var ahead_list: Array = []
+			for w in _wheels:
+				ahead_list.append(_wheel_contact(w, vel_h * ride_look_ahead, fwd, space))
+			var ahead := _ground_from_contacts(ahead_list)
+			if bool(ahead["ok"]):
+				ground = ahead
+
+		if bool(ground["ok"]):
+			_ride_y = float(ground["ride"])
+			new_n = ground["normal"]
+		else:
+			_ride_y = global_position.y
+
+	_ground_n = _ground_n.slerp(new_n, 1.0 - exp(-ground_normal_smooth * delta)).normalized()
 
 
 func _on_landed(impact: float) -> void:

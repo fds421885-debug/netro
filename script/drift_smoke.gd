@@ -6,7 +6,7 @@ extends Node3D
 @export var car: CharacterBody3D
 @export var left_wheel: Node3D
 @export var right_wheel: Node3D
-@export var wheel_radius := 0.35
+@export var wheel_radius := 0.3
 
 @export_group("Tire")
 @export var tire_width := 0.35              # عرض الكفر: الدخان بيطلع على العرض ده

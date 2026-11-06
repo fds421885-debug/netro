@@ -121,6 +121,10 @@ const META_GENERATED := "_smart_track_generated"
 # بحيث العربية ما تحس بها حتى لو التسوية ما نفعت. بيشتغل على أي حافة قدامها طريق أوطى داخل seam_gap وفرق الارتفاع لحد max_bridge_step
 @export var smooth_residual_steps: bool = true
 
+# خط منتصف المسار (التفاف القطع بالترتيب). البوتات بتمشي عليه، ومنه هنحسب الدورات والمراكز بعدين
+@export var create_centerline: bool = true
+@export var show_centerline: bool = false   # يرسم خط المنتصف بلون وردي عشان تتأكد إنه ماشي صح على المضمار
+
 # أصغر درجة تتعمل لها رامب (متر)
 @export_range(0.0, 0.5, 0.005) var residual_step_min: float = 0.02
 
@@ -204,6 +208,10 @@ const META_GENERATED := "_smart_track_generated"
 
 # يمدد نهايات الجدران عشان ما يبقى فيها ثقب عند الوصلات
 @export var wall_end_extend: float = 0.25
+
+# سد الفجوات بين الجدران عند الوصلات والدورات: أي نهايتين جدار قريبين من بعض (ومش متلامسين) يتوصلوا بجدار
+@export var close_wall_gaps: bool = true
+@export_range(0.1, 8.0, 0.1) var wall_close_distance: float = 3.0
 
 @export var vertex_precision: float = 0.001
 
@@ -315,6 +323,8 @@ func _generate_track() -> void:
 		"jumps": 0,
 		"edge_ramps": 0,
 		"max_step": 0.0,
+		"wall_closures": 0,
+		"centerline_points": 0,
 	}
 
 	# فهرس سطح الطريق كله (يستخدم للجدران الخارجية وتنعيم الدرجات)
@@ -347,6 +357,8 @@ func _generate_track() -> void:
 	var rail_tris := PackedVector3Array()
 	var rail_norms := PackedVector3Array()
 
+	var all_parts: Array = []
+
 	for p in pieces:
 		var piece := p as Piece
 
@@ -356,9 +368,14 @@ func _generate_track() -> void:
 			for part in parts:
 				_add_chain_walls(_extend_chain(part as Dictionary), wall_faces, rail_tris, rail_norms)
 				stats["wall_chains"] += 1
+				all_parts.append(part)
 
 			for part in parts:
 				_register_wall_part(part as Dictionary)
+
+	# 2b) سد فجوات الجدران عند الوصلات والدورات
+	if create_side_walls and close_wall_gaps:
+		stats["wall_closures"] = _close_wall_gaps(all_parts, wall_faces, rail_tris, rail_norms)
 
 	# 3) الوصلات: رقع + نطات
 	var patch_faces := PackedVector3Array()
@@ -416,6 +433,10 @@ func _generate_track() -> void:
 
 		if patch_vis.size() >= 3 and patch_material == null:
 			patch_material = _flat_copy((pieces[0] as Piece).material)
+
+	# 3c) خط منتصف المسار
+	if create_centerline:
+		stats["centerline_points"] = _build_centerline(generated, pieces, joints)
 
 	# 4) نهايات مقطوعة بدون أي قطعة تكملها
 	if block_dead_ends and create_side_walls:
@@ -518,7 +539,33 @@ func _collect_pieces() -> Array:
 		if piece.faces.size() >= 3:
 			pieces.append(piece)
 
-	return pieces
+	# قطع مكررة فوق بعض في نفس المكان بالظبط: نسيب واحدة بس (التكرار بيبوّظ الوصلات والجدران وخط المنتصف)
+	var unique: Array = []
+
+	for p in pieces:
+
+		var pc := p as Piece
+		var dup := false
+		var xf := pc.mesh.global_transform
+
+		for q in unique:
+
+			var qc := q as Piece
+			var qx := qc.mesh.global_transform
+
+			if qc.mesh.mesh == pc.mesh.mesh \
+					and qx.origin.distance_to(xf.origin) < 0.2 \
+					and qx.basis.x.distance_to(xf.basis.x) < 0.01 \
+					and qx.basis.z.distance_to(xf.basis.z) < 0.01:
+				dup = true
+				break
+
+		if dup:
+			push_warning("SMART TRACK: قطعة مكررة فوق قطعة تانية في نفس المكان، اتجاهلت: " + str(pc.mesh.get_path()))
+		else:
+			unique.append(pc)
+
+	return unique
 
 
 # مجموعات التحريك: كل قطعة تتبع أول عقدة تحت road_root (هي اللي تتحرك عند التسوية)
@@ -576,7 +623,13 @@ func _surface_matches(label: String) -> bool:
 	if lowered == "":
 		return false
 
-	for wanted in road_surface_names:
+	# لو القائمة فاضية نستخدم الاسم الافتراضي "road": الأسطح التانية (عشب، رصيف) مش جزء من الطريق
+	var names := road_surface_names
+
+	if names.is_empty():
+		names = PackedStringArray(["road"])
+
+	for wanted in names:
 		if lowered.contains(wanted.to_lower()):
 			return true
 
@@ -1575,6 +1628,466 @@ func _extend_chain(chain: Dictionary) -> Dictionary:
 		new_pts[pts.size() - 1] = pts[pts.size() - 1] + t1.normalized() * wall_end_extend
 
 	return {"pts": new_pts, "outs": outs, "ups": ups, "closed": false}
+
+
+# سد الفجوات: نهايات الجدران القريبة من بعض (جنب الوصلات أو عند اللفات) بيتوصلوا بجدار قصير
+func _close_wall_gaps(
+	parts: Array,
+	wall_faces: PackedVector3Array,
+	rail_tris: PackedVector3Array,
+	rail_norms: PackedVector3Array
+) -> int:
+
+	var ends: Array = []
+
+	for pi in range(parts.size()):
+
+		var part: Dictionary = parts[pi]
+		var pts: PackedVector3Array = part["pts"]
+		var outs: PackedVector3Array = part["outs"]
+		var ups: PackedVector3Array = part["ups"]
+		var n := pts.size()
+
+		if n < 2:
+			continue
+
+		for end in [0, 1]:
+
+			var i := 0 if end == 0 else n - 1
+			var j := 1 if end == 0 else n - 2
+			var dir := pts[i] - pts[j]
+			dir.y = 0.0
+
+			if dir.length_squared() < 0.000001:
+				continue
+
+			ends.append({
+				"pos": pts[i],
+				"out": outs[i],
+				"up": ups[i],
+				"dir": dir.normalized(),
+				"part": pi,
+			})
+
+	var best: Array[int] = []
+	var h_tol := maxf(outer_height_tolerance, max_bridge_step)
+
+	for i in range(ends.size()):
+
+		var a: Dictionary = ends[i]
+		var ap: Vector3 = a["pos"]
+		var best_d := INF
+		var best_j := -1
+
+		for j in range(ends.size()):
+
+			if i == j:
+				continue
+
+			var b: Dictionary = ends[j]
+
+			if int(a["part"]) == int(b["part"]):
+				continue
+
+			var bp: Vector3 = b["pos"]
+			var d := _flat_distance(ap, bp)
+
+			if d < 0.05 or d > wall_close_distance or d >= best_d:
+				continue
+
+			if absf(ap.y - bp.y) > h_tol:
+				continue
+
+			var ao: Vector3 = a["out"]
+			var bo: Vector3 = b["out"]
+
+			if ao.dot(bo) < 0.2:
+				continue
+
+			var v := Vector3(bp.x - ap.x, 0.0, bp.z - ap.z).normalized()
+			var ad: Vector3 = a["dir"]
+			var bd: Vector3 = b["dir"]
+
+			if ad.dot(v) < -0.35 or bd.dot(-v) < -0.35:
+				continue
+
+			best_d = d
+			best_j = j
+
+		best.append(best_j)
+
+	var count := 0
+
+	for i in range(ends.size()):
+
+		var j := best[i]
+
+		if j <= i or best[j] != i:
+			continue
+
+		var a2: Dictionary = ends[i]
+		var b2: Dictionary = ends[j]
+
+		var chain := {
+			"pts": PackedVector3Array([a2["pos"], b2["pos"]]),
+			"outs": PackedVector3Array([a2["out"], b2["out"]]),
+			"ups": PackedVector3Array([a2["up"], b2["up"]]),
+			"closed": false,
+		}
+
+		_add_chain_walls(_extend_chain(chain), wall_faces, rail_tris, rail_norms)
+		count += 1
+
+	return count
+
+
+# =========================================================
+# CENTERLINE: خط منتصف المسار بترتيب القطع (للبوتات، وللدورات والمراكز بعدين)
+# =========================================================
+
+func _other_cap(piece: Piece, cin: Dictionary) -> Dictionary:
+
+	var best := {}
+	var best_d := -1.0
+	var cc: Vector3 = cin["center"]
+
+	for c in piece.caps:
+
+		var cd := c as Dictionary
+
+		if int(cd["uid"]) == int(cin["uid"]):
+			continue
+
+		var d := _flat_distance(cc, cd["center"])
+
+		if d > best_d:
+			best_d = d
+			best = cd
+
+	return best
+
+
+func _push_line_point(pts: PackedVector3Array, widths: PackedFloat32Array, p: Vector3, w: float) -> void:
+
+	if pts.size() > 0 and pts[pts.size() - 1].distance_to(p) < 0.3:
+		return
+
+	pts.append(p)
+	widths.append(w)
+
+
+func _polyline_length(pts: PackedVector3Array) -> float:
+
+	var l := 0.0
+
+	for i in range(1, pts.size()):
+		l += pts[i].distance_to(pts[i - 1])
+
+	return l
+
+
+func _polyline_at(pts: PackedVector3Array, total: float, t: float) -> Vector3:
+
+	var target := total * clampf(t, 0.0, 1.0)
+	var acc := 0.0
+
+	for i in range(1, pts.size()):
+
+		var seg := pts[i].distance_to(pts[i - 1])
+
+		if acc + seg >= target or i == pts.size() - 1:
+			var f := 0.0
+			if seg > 0.0001:
+				f = clampf((target - acc) / seg, 0.0, 1.0)
+			return pts[i - 1].lerp(pts[i], f)
+
+		acc += seg
+
+	return pts[pts.size() - 1]
+
+
+func _orient_from(pts: PackedVector3Array, from_center: Vector3) -> PackedVector3Array:
+
+	var res := pts.duplicate()
+
+	if res[0].distance_to(from_center) > res[res.size() - 1].distance_to(from_center):
+		res.reverse()
+
+	return res
+
+
+# نص الطريق من حافتي القطعة الفعليتين (الجانبين): نقطة في النص بين نقطتين بنفس النسبة على الحافتين.
+# بيطلع منحنى حقيقي في الدورات بدل ما نخمّنه من النهايات.
+func _piece_midline(piece: Piece, cin: Dictionary, cout: Dictionary) -> Dictionary:
+
+	var chains: Array = []
+
+	for c in piece.sides:
+
+		var d := c as Dictionary
+		var cp: PackedVector3Array = d["pts"]
+
+		if cp.size() >= 2:
+			chains.append({"pts": cp, "len": _polyline_length(cp)})
+
+	if chains.size() < 2:
+		return {}
+
+	chains.sort_custom(func(a, b): return float(a["len"]) > float(b["len"]))
+
+	var a_pts: PackedVector3Array = chains[0]["pts"]
+	var b_pts: PackedVector3Array = chains[1]["pts"]
+	var la: float = chains[0]["len"]
+	var lb: float = chains[1]["len"]
+
+	var c_in: Vector3 = cin["center"]
+	var c_out: Vector3 = cout["center"]
+	var chord := c_in.distance_to(c_out)
+
+	if la < chord * 0.5 or lb < chord * 0.5:
+		return {}
+
+	a_pts = _orient_from(a_pts, c_in)
+	b_pts = _orient_from(b_pts, c_in)
+
+	# لازم يكونوا على جنبين مختلفين من الطريق
+	if a_pts[0].distance_to(b_pts[0]) < 1.5:
+		return {}
+
+	var n := clampi(int(maxf(la, lb) / 2.0), 4, 32)
+	var out_pts := PackedVector3Array()
+	var out_w := PackedFloat32Array()
+
+	for k in range(n + 1):
+
+		var t := float(k) / float(n)
+		var pa := _polyline_at(a_pts, la, t)
+		var pb := _polyline_at(b_pts, lb, t)
+
+		out_pts.append((pa + pb) * 0.5)
+		out_w.append(Vector2(pa.x - pb.x, pa.z - pb.z).length())
+
+	return {"pts": out_pts, "w": out_w}
+
+
+# مسار القطعة الواحدة: من حافتيها لو متاحين، وإلا منحنى بين مركزي النهايتين
+func _append_piece_line(pts: PackedVector3Array, widths: PackedFloat32Array, piece: Piece, cin: Dictionary, cout: Dictionary) -> void:
+
+	var mid := _piece_midline(piece, cin, cout)
+
+	if not mid.is_empty():
+
+		var mp: PackedVector3Array = mid["pts"]
+		var mw: PackedFloat32Array = mid["w"]
+
+		for k in range(mp.size()):
+			_push_line_point(pts, widths, mp[k], mw[k])
+
+		return
+
+
+	var p0: Vector3 = cin["center"]
+	var p1: Vector3 = cout["center"]
+	var w0: float = cin["width"]
+	var w1: float = cout["width"]
+
+	var t0: Vector3 = -(cin["out"] as Vector3)
+	var t1: Vector3 = cout["out"]
+
+	_push_line_point(pts, widths, p0, w0)
+
+	var denom := t0.x * t1.z - t0.z * t1.x
+
+	if absf(denom) > 0.05:
+
+		var dx := p1.x - p0.x
+		var dz := p1.z - p0.z
+		var s_ := (dx * t1.z - dz * t1.x) / denom
+		var u_ := (dx * t0.z - dz * t0.x) / denom
+		var chord := Vector2(dx, dz).length()
+
+		if s_ > 0.0 and u_ < 0.0 and s_ < chord * 3.0 and absf(u_) < chord * 3.0:
+
+			var ctrl := Vector3(p0.x + t0.x * s_, 0.0, p0.z + t0.z * s_)
+
+			for k in range(1, 8):
+
+				var t := float(k) / 8.0
+				var a := Vector2(p0.x, p0.z).lerp(Vector2(ctrl.x, ctrl.z), t)
+				var b := Vector2(ctrl.x, ctrl.z).lerp(Vector2(p1.x, p1.z), t)
+				var q := a.lerp(b, t)
+
+				_push_line_point(pts, widths, Vector3(q.x, lerpf(p0.y, p1.y, t), q.y), lerpf(w0, w1, t))
+
+	_push_line_point(pts, widths, p1, w1)
+
+
+# أقرب نهاية قطعة قدام نهاية معينة (لو الوصلة ما اتسجلتش): في اتجاه النهاية، ومواجهة لها
+func _find_next_cap(cout: Dictionary, pieces: Array, visited: Dictionary, closing: Piece) -> Dictionary:
+
+	var c0: Vector3 = cout["center"]
+	var o0: Vector3 = cout["out"]
+	var best := {}
+	var best_d := 90.0
+
+	for p in pieces:
+
+		var pc := p as Piece
+
+		if visited.has(pc.get_instance_id()) and pc != closing:
+			continue
+
+		for c in pc.caps:
+
+			var cd := c as Dictionary
+
+			if int(cd["uid"]) == int(cout["uid"]):
+				continue
+
+			var cc: Vector3 = cd["center"]
+			var d := _flat_distance(c0, cc)
+
+			if d < 0.3 or d >= best_d:
+				continue
+
+			if absf(cc.y - c0.y) > 40.0:
+				continue
+
+			var dir := Vector3(cc.x - c0.x, 0.0, cc.z - c0.z).normalized()
+
+			if dir.dot(o0) < 0.5:
+				continue
+
+			var oc: Vector3 = cd["out"]
+
+			if oc.dot(o0) > -0.2:
+				continue
+
+			best = cd
+			best_d = d
+
+	return best
+
+
+func _build_centerline(parent: Node3D, pieces: Array, joints: Array) -> int:
+
+	var partner := {}
+
+	for j in joints:
+		var e: Dictionary = (j as Dictionary)["e"]
+		var f: Dictionary = (j as Dictionary)["f"]
+		partner[e["uid"]] = f
+		partner[f["uid"]] = e
+
+	# نبدأ من قطع ليها نهاية مفتوحة (بدون شريك)، وبعدين الباقي (الحلقات)
+	var starts: Array = []
+
+	for p in pieces:
+		var piece := p as Piece
+		for c in piece.caps:
+			if not partner.has((c as Dictionary)["uid"]):
+				starts.append([piece, c])
+
+	for p in pieces:
+		var piece := p as Piece
+		if piece.caps.size() > 0:
+			starts.append([piece, piece.caps[0]])
+
+	var visited := {}
+	var best_pts := PackedVector3Array()
+	var best_w := PackedFloat32Array()
+	var best_closed := false
+	var best_count := 0
+
+	for st in starts:
+
+		var sp: Piece = st[0]
+
+		if visited.has(sp.get_instance_id()):
+			continue
+
+		var cin: Dictionary = st[1]
+		var cur := sp
+		var pts := PackedVector3Array()
+		var widths := PackedFloat32Array()
+		var count := 0
+		var closed := false
+
+		while cur != null and not visited.has(cur.get_instance_id()):
+
+			visited[cur.get_instance_id()] = true
+			count += 1
+
+			var cout := _other_cap(cur, cin)
+
+			if cout.is_empty():
+				break
+
+			_append_piece_line(pts, widths, cur, cin, cout)
+
+			var nxt: Dictionary = {}
+
+			if partner.has(cout["uid"]):
+				nxt = partner[cout["uid"]]
+			else:
+				# مفيش وصلة متسجلة (نطة طويلة أو وصلة ما اتلقتش): ندوّر على أقرب قطعة قدامنا
+				nxt = _find_next_cap(cout, pieces, visited, sp if count >= 3 else null)
+
+			if nxt.is_empty():
+				break
+
+			var np: Piece = nxt["piece"]
+
+			if visited.has(np.get_instance_id()):
+				closed = (np == sp)
+				break
+
+			cur = np
+			cin = nxt
+
+		if count > best_count:
+			best_count = count
+			best_pts = pts
+			best_w = widths
+			best_closed = closed
+
+	if best_pts.size() < 2:
+		return 0
+
+	print("Centerline: ", best_count, " pieces of ", pieces.size(), ", closed=", best_closed)
+
+	var line := Node3D.new()
+	line.name = "TrackCenterline"
+	line.set_meta(META_GENERATED, true)
+	line.set_meta("points", best_pts)
+	line.set_meta("widths", best_w)
+	line.set_meta("closed", best_closed)
+	parent.add_child(line)
+	line.add_to_group("track_centerline")
+
+	if show_centerline:
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		var verts := PackedVector3Array()
+		for v in best_pts:
+			verts.append(v + Vector3.UP * 0.6)
+		if best_closed:
+			verts.append(best_pts[0] + Vector3.UP * 0.6)
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_LINE_STRIP, arrays)
+		var mi := MeshInstance3D.new()
+		mi.name = "TrackCenterlineVisual"
+		mi.mesh = am
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(1.0, 0.1, 0.8)
+		mat.no_depth_test = true
+		mi.material_override = mat
+		mi.set_meta(META_GENERATED, true)
+		parent.add_child(mi)
+
+	return best_pts.size()
 
 
 func _add_chain_walls(
@@ -2776,6 +3289,7 @@ func _print_report(pieces: Array, joints: Array, moved: int, stats: Dictionary) 
 	print("Side chains (walls/rails): ", stats["wall_chains"])
 	print("Joints: SEAM=", counts["SEAM"], "  SLOPE=", counts["SLOPE"], "  DROP=", counts["DROP"], "  JUMP=", counts["JUMP"])
 	print("Gap patches: ", stats["patches"])
+	print("Wall gap closures: ", stats["wall_closures"], "   Centerline points: ", stats["centerline_points"])
 	print("Residual step ramps: ", stats["edge_ramps"], "   largest step smoothed: %.3f m" % float(stats["max_step"]))
 	print("Leveled sections: ", moved)
 
