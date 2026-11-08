@@ -13,20 +13,21 @@ extends Node
 # ---------------------------------------------------------------------
 #  جدول المستويات (تقدر تعدّل أي رقم هنا)
 #  top      : سرعة البوت القصوى كنسبة من max_speed
-#  caution  : أد إيه بياخد الدورات بالنسبة لأقصى سرعة ممكنة فيها (أقل = بيهدّي أكتر. 1 = على الحد)
+#  caution  : أد إيه بياخد الدورات بالنسبة لأقصى سرعة ممكنة فيها (أقل = بيهدّي أكتر. 1 = على الحد. 9 = ما بيهدّيش خالص، زي الأسطوري)
 #  react    : كل كام ثانية بيحدّث نظره للمسار (أقل = أسرع ردة فعل)
 #  noise    : عدم ثبات في اللف
 #  drift    : احتمال إنه يفحّط في الدورة المناسبة (0 = ما بيفحطش أبدا)
+#  rubber   : قوة نظام اللحاق والمنع والتباطؤ لما اللاعب بعيد (1 = الأسطوري، الباقي أضعف)
 #  mistake  : عدد الغلطات في الثانية (لفة غلط أو تهدئة مفاجئة)
 #  look     : بعد النظر قدام (ثواني)
 #  wander   : أد إيه بيغيّر الحارة اللي ماشي فيها
 # ---------------------------------------------------------------------
 const LEVELS := [
-	{"name": "سهل جدا", "top": 0.45, "drift": 0.0, "caution": 0.55, "react": 0.22, "noise": 0.30, "mistake": 0.25,  "look": 0.70, "wander": 0.30},
-	{"name": "سهل",     "top": 0.62, "drift": 0.0, "caution": 0.70, "react": 0.16, "noise": 0.18, "mistake": 0.12,  "look": 0.60, "wander": 0.30},
-	{"name": "متوسط",   "top": 0.90, "drift": 0.30, "caution": 0.82, "react": 0.10, "noise": 0.09, "mistake": 0.05,  "look": 0.48, "wander": 0.28},
-	{"name": "محترف",   "top": 0.97, "drift": 0.80, "caution": 0.96, "react": 0.06, "noise": 0.04, "mistake": 0.015, "look": 0.40, "wander": 0.22},
-	{"name": "أسطوري",  "top": 1.00, "drift": 1.00, "caution": 1.00, "react": 0.03, "noise": 0.00, "mistake": 0.0,   "look": 0.34, "wander": 0.18},
+	{"name": "سهل جدا", "top": 0.45, "rubber": 0.15, "drift": 0.0, "caution": 0.55, "react": 0.22, "noise": 0.30, "mistake": 0.25,  "look": 0.70, "wander": 0.30},
+	{"name": "سهل",     "top": 0.62, "rubber": 0.30, "drift": 0.0, "caution": 0.70, "react": 0.16, "noise": 0.18, "mistake": 0.12,  "look": 0.60, "wander": 0.30},
+	{"name": "متوسط",   "top": 0.90, "rubber": 0.50, "drift": 0.30, "caution": 0.82, "react": 0.10, "noise": 0.09, "mistake": 0.05,  "look": 0.48, "wander": 0.28},
+	{"name": "محترف",   "top": 0.97, "rubber": 0.75, "drift": 0.80, "caution": 0.96, "react": 0.06, "noise": 0.04, "mistake": 0.015, "look": 0.40, "wander": 0.22},
+	{"name": "أسطوري",  "top": 1.00, "rubber": 1.00, "drift": 1.00, "caution": 9.00, "react": 0.03, "noise": 0.00, "mistake": 0.0,   "look": 0.34, "wander": 0.18},
 ]
 
 # حارات البوتات (نسبة من عرض الطريق المتاح): كل بوت بياخد حارة مختلفة حسب ترتيبه
@@ -38,6 +39,16 @@ const LINE_STEP := 2.0
 const DRIFT_K := 0.035
 const DRIFT_ENTER := 14.0
 const DRIFT_MAX_T := 3.0
+const DRIFT_ACC_MAX := 1.4                       # أقصى زاوية دورة بيفحّطها مرة واحدة (راديان)
+
+# --- نظام المنافسة مع اللاعب ---
+const CATCH_START := 10.0                        # لو اللاعب قدامنا بأكتر من كده نسرّع
+const CATCH_RANGE := 45.0                        # عند الفرق ده بيوصل أقصى تسريع
+const CATCH_MAX := 0.9                           # أقصى زيادة في سقف السرعة (90%) للأسطوري
+const FAR_BEHIND := 70.0                         # اللاعب ورانا بأكتر من كده: البوت يبطأ كل 5 ثواني
+const FAR_BEHIND_EXIT := 45.0
+const BLOCK_MIN := 3.0                           # المنع بيشتغل لو اللاعب ورانا بين 3 و 26 م
+const BLOCK_MAX := 26.0
 
 enum Mode { WAIT, DRIVE }
 
@@ -48,6 +59,7 @@ enum Mode { WAIT, DRIVE }
 @export_range(-1.0, 1.0, 0.05) var lane_bias := 0.0   # حارة ثابتة للبوت (0 = تلقائي حسب ترتيبه)
 @export var random_lane := true
 @export var allow_drift := true                 # تفحيط البوت في الدورات (حسب المستوى)
+@export var slow_when_ahead := false             # لو اتفعّل: البوت بيبطأ ("حادث") لما يسبق اللاعب بمسافة كبيرة. الافتراضي مقفول: البوت داعس طول الوقت
 @export var full_speed := true                  # سرعة البوت القصوى = سرعة اللاعب (المستوى بيفرق في اللفات والأخطاء والتفحيط)
 @export var follow_car_settings := true         # يقرأ المستوى والإعدادات من العربية (مجموعة Bot على الـ root)
 @export var strip_extras := true                # يمسح الكاميرا والإضاءة والبيئة لو العربية منسوخة من car.tscn
@@ -55,8 +67,8 @@ enum Mode { WAIT, DRIVE }
 @export_group("Safety")
 @export var rescue := true                      # لو اتحشر أو خرج برا المسار أو وقع: يرجع على المسار تلقائي
 @export var fall_depth := 15.0                  # الوقوع بالمتر تحت المسار
-@export var stuck_time := 2.5                   # لو واقف المدة دي يرجع على المسار
-@export var lost_distance := 10.0               # بعد كام متر من منتصف المسار يعتبر ضايع
+@export var stuck_time := 3.0                   # لو واقف المدة دي يرجع على المسار
+@export var lost_distance := 25.0               # بعد كام متر من منتصف المسار يعتبر ضايع
 @export var rescue_log := true                  # يطبع في Output سبب أي رجوع للمسار (مهم لو حصل رجوع من غير سبب)
 
 @export_group("Debug")
@@ -111,6 +123,50 @@ var _planned_cid := -1
 var _planned_ok := false
 var _drift_lane := 0.0
 var _drift_lane_goal := 0.0
+var _drift_idx0 := 0
+
+# --- التفادي الطارئ (عربية قدام فرملت فجأة) ---
+var _emerg_t := 0.0
+var _emerg_cool := 0.0
+var _emerg_seen := 0.0
+var _emerg_goal := 0.0
+var _emerg_cap := 20.0
+var _emerg_drift := false
+var _other_hist := {}
+var _other_decel := {}
+var _cap_decel_base := 18.0
+
+# --- الأسطوري: لحاق + لزق ورا اللاعب + تخطي ---
+var _atk := 0                                    # 0 عادي / 1 لحاق / 2 على ضهر اللاعب / 3 تخطي
+var _atk_choice := 0                             # 1 يسبق دلوقتي / 2 يستنى غلطة أو فرملة
+var _atk_t := 0.0
+var _atk_delay := 0.0
+var _atk_side := 1
+var _atk_cool := 0.0
+var _atk_lat := 0.0
+var _atk_w := 0.0
+var _atk_vdes := 0.0
+var _atk_vpass := 0.0
+var _pd_t := 0.0
+var _pd_v := 0.0
+var _p_decel := 0.0
+
+# --- اللاعب (المنافس) ---
+var _player: Node3D
+var _player_idx := -1
+var _gap := 0.0                                  # + اللاعب قدامنا، - ورانا (بالمتر على المسار)
+var _p_lat := 0.0
+var _p_lat_v := 0.0
+var _p_speed := 0.0
+var _far := false
+var _acc_cool := 2.0
+var _acc_t := 0.0
+var _blk_state := 0                              # 0 مقفول / 1 شغال
+var _blk_t := 0.0
+var _blk_cool := 0.0
+var _blk_roll_t := 0.0
+var _blk_w := 0.0
+var _blk_lat := 0.0
 
 # --- غلطات ---
 var _mistake_t := 0.0
@@ -170,6 +226,7 @@ func _ready() -> void:
 			if c is Camera3D or c is WorldEnvironment or c is DirectionalLight3D:
 				c.queue_free()
 
+	_cap_decel_base = float(_car.get("bot_cap_decel"))
 	_apply_level()
 	_wait_left = maxf(start_delay, 0.0)
 	_mode = Mode.WAIT if (start_delay > 0.0 or not active) else Mode.DRIVE
@@ -250,6 +307,9 @@ func _physics_process(delta: float) -> void:
 
 	_update_mistakes(delta)
 	_update_lane(delta)
+	_update_rubber(delta)
+	_update_attack(delta)
+	_update_emergency(delta)
 
 	_sense_t -= delta
 	if _sense_t <= 0.0:
@@ -440,6 +500,11 @@ func _update_lane(delta: float) -> void:
 
 # العربيات القدام: نعدّي من جنبها بدل ما نخبط فيها (حتى لو واقفة أو راجعة لورا)
 func _update_avoid(delta: float, pos: Vector3) -> void:
+	if _emerg_t > 0.0:
+		_avoid_off = move_toward(_avoid_off, _emerg_goal, 40.0 * delta)
+		_avoid_block_v = 999.0
+		return
+
 	var tan_i := _T[_idx]
 	var right := tan_i.cross(Vector3.UP)
 	var maxoff := _max_offset(_idx)
@@ -457,6 +522,8 @@ func _update_avoid(delta: float, pos: Vector3) -> void:
 			continue
 		var other := n as Node3D
 		if other == null:
+			continue
+		if other == _player and _atk >= 1:
 			continue
 		var rel := other.global_position - pos
 		rel.y = 0.0
@@ -516,6 +583,7 @@ func _perceive(dt: float) -> void:
 	var pos: Vector3 = _car.global_position
 	_update_progress(pos)
 	_update_avoid(dt, pos)
+	_update_rival(dt, pos)
 
 	var speed := absf(float(_car.get("speed")))
 	_look_dist = clampf(5.0 + speed * float(_lvl["look"]), 6.0, 36.0)
@@ -530,6 +598,9 @@ func _perceive(dt: float) -> void:
 	var maxoff := _max_offset(ti)
 	var lane_m := clampf(_lane_now * maxoff * squeeze + _avoid_off, -maxoff, maxoff)
 
+	# منع اللاعب: بنقف في حارته (زي السواقين الحقيقيين) لما يحاول يعدّينا
+	lane_m = lerpf(lane_m, clampf(_blk_lat, -maxoff, maxoff), _blk_w)
+
 	# بعيد عن المسار: نروح لأقرب نقطة عليه بدل ما ندور حواليه
 	var d_line := Vector2(pos.x - _P[_idx].x, pos.z - _P[_idx].z).length()
 	if d_line > 5.0:
@@ -539,6 +610,7 @@ func _perceive(dt: float) -> void:
 	# إزاحة التفحيط: قبل الدورة بنقرّب للجنب الداخلي
 	var half_t := maxf(_W[ti] * 0.5, 3.0)
 	lane_m = clampf(lane_m + _drift_lane, -(half_t - 0.9), half_t - 0.9)
+	lane_m = lerpf(lane_m, clampf(_atk_lat, -(half_t - 0.8), half_t - 0.8), _atk_w)   # لزق ورا اللاعب أو تخطيه
 
 	var right_t := _T[ti].cross(Vector3.UP)
 	_target_point = _P[ti] + right_t * lane_m
@@ -569,13 +641,26 @@ func _plan_speed() -> void:
 	if float(_car.get("boost_timer")) > 0.0:
 		boost = float(_car.get("boost_mult_now"))
 	var top_frac := 1.0 if full_speed else float(_lvl["top"])
-	var top := max_speed * top_frac * boost
+	if difficulty >= LEVELS.size() - 1:                  # الأسطوري بس: أبطأ من اللاعب بنسبة صغيرة
+		top_frac *= 1.0 - float(_car.get("legend_speed_gap"))
+	# لحاق اللاعب: لو قدامنا بمسافة بنزوّد سقف السرعة لحد ما نبقى وراه
+	var rubber := float(_lvl["rubber"])
+	var is_legend := difficulty >= LEVELS.size() - 1
+	var catch_f := 0.0
+	if _player != null and _gap > CATCH_START and not is_legend:
+		catch_f = rubber * clampf((_gap - CATCH_START) / CATCH_RANGE, 0.0, 1.0)
+	var catch_mult := 1.0 + CATCH_MAX * catch_f
+	_car.set("bot_speed_mult", 2.5 if _atk >= 1 else catch_mult)
+	_car.set("bot_accel_floor", 0.5 if _atk >= 1 else 0.08)
+	var top := max_speed * top_frac * boost * catch_mult
+	if _atk >= 1:
+		top = max_speed * 2.5 * boost                  # الحد بيجي من الدورات واللاعب بس
 	var ts: float = _car.get("turn_speed")
 	var hturn: float = _car.get("high_speed_turn")
 	var dmult: float = _car.get("drift_turn_mult")
 	var skill := float(_lvl["drift"]) if allow_drift else 0.0
 	ts *= lerpf(1.0, dmult, skill)             # المفحّط بيلف أسرع
-	var caution := float(_lvl["caution"])
+	var caution := float(_lvl["caution"]) * (1.0 + 0.15 * catch_f)   # وهو بيلحق بياخد الدورات أجرأ شوية
 	var ab := float(_car.get("brake_decel")) * 0.75       # نفس القيمة اللي اتجربت في المحاكاة
 
 	var ahead_v := top
@@ -589,10 +674,20 @@ func _plan_speed() -> void:
 
 	_v_target = maxf(ahead_v, 9.0)
 
+	if _atk == 1 or _atk == 2:
+		_v_target = minf(_v_target, _atk_vdes)
+	elif _atk == 3:
+		_v_target = minf(_v_target, _atk_vpass)
+
 	if _mistake_slow:
 		_v_target = minf(_v_target, speed * 0.6)
+	if _acc_t > 0.0:                            # "حادث": اللاعب بعيد جدا ورانا فنبطأ لحد ما يقرب
+		_v_target = minf(_v_target, maxf(speed * (1.0 - 0.65 * rubber), 8.0))
 	if _avoid_block_v < 900.0:
 		_v_target = minf(_v_target, _avoid_block_v)
+	if _emerg_t > 0.0 and _atk != 3:
+		_v_target = minf(_v_target, _emerg_cap)
+	_car.set("bot_cap_decel", 30.0 if _emerg_t > 0.0 else _cap_decel_base)
 	if _scrape_t > 0.5:
 		_v_target = minf(_v_target, maxf(speed * 0.8, 9.0))
 
@@ -618,7 +713,7 @@ func _eval_corner(cj: int) -> bool:
 		if _K[_wrap(j)] > 0.03:
 			chic = _Kdir[_wrap(j)] != cdir
 			break
-	return ang > 0.6 and ang < 2.3 and not chic
+	return ang > 0.6 and ang < 3.4 and not chic
 
 
 func _plan_drift(delta: float) -> void:
@@ -636,7 +731,7 @@ func _plan_drift(delta: float) -> void:
 
 	if _drift_state == 0:
 		_drift_lane_goal = 0.0
-		if skill <= 0.0 or _drift_cool > 0.0 or _mistake_slow or speed < dmin + 4.0 or _scrape_t > 0.4:
+		if skill <= 0.0 or _drift_cool > 0.0 or _mistake_slow or speed < dmin + 4.0 or _scrape_t > 0.4 or _atk >= 2:
 			return
 		var cj := -1
 		for j in range(_idx, _idx + int(46.0 / LINE_STEP)):
@@ -662,6 +757,9 @@ func _plan_drift(delta: float) -> void:
 			_drift_state = 1
 			_drift_t = 0.0
 			_drift_wall = 0.0
+			_drift_idx0 = _idx
+			if debug_print:
+				print("[Bot] بدأ تفحيط ناحية ", "اليمين" if cdir > 0 else "اليسار", " سرعة=", snappedf(speed, 0.1))
 		return
 
 	_drift_t += delta
@@ -681,17 +779,362 @@ func _plan_drift(delta: float) -> void:
 	for j in range(_idx, _idx + 6):
 		kend = maxf(kend, _K[_wrap(j)])
 	var done := kend < 0.012 and absf(_target_angle) < deg_to_rad(6.0)
+	if _emerg_drift and _emerg_t <= 0.0 and _drift_t > 0.35:
+		_end_drift(0.5)
+		return
 	var inside := e * float(_drift_dir)
 	if float(_car.get("_wall_time")) > 0.0:
 		_drift_wall += delta
-	if inside > 0.93 * lim or done or speed < dmin * 0.85 or _drift_t > DRIFT_MAX_T or _drift_wall > 1.2:
+	# زاوية الدورة اللي اتفحّطت من البداية (الدورات الطويلة بتتقسم على مرتين)
+	var d_idx := _idx - _drift_idx0
+	if _closed and d_idx < -_N / 2:
+		d_idx += _N
+	var acc_ang := 0.0
+	for j in range(0, maxi(d_idx, 0)):
+		acc_ang += _K[_wrap(_drift_idx0 + j)] * LINE_STEP
+	if acc_ang > DRIFT_ACC_MAX:
+		_end_drift(0.35)
+		return
+	var wall_limit := 4.0 if difficulty >= LEVELS.size() - 1 else 1.2     # الأسطوري بيكمّل التفحيط وهو ماشي جنب الجدار زي اللاعب
+	if inside > 0.93 * lim or done or speed < dmin * 0.85 or _drift_t > DRIFT_MAX_T or _drift_wall > wall_limit:
 		_end_drift(0.35)
 
 
 func _end_drift(cooldown: float) -> void:
+	if debug_print and _drift_state != 0:
+		print("[Bot] خلص التفحيط")
 	_drift_state = 0
+	_emerg_drift = false
 	_drift_cool = cooldown
 	_drift_lane_goal = 0.0
+
+
+# =====================================================
+#  الأسطوري: يلحق اللاعب لحد ما يبقى ورا ضهره بسنتيمترات، وبعدين يختار: يسبقه دلوقتي، ولا يستنى غلطته أو فرملته
+# =====================================================
+func _update_attack(delta: float) -> void:
+	_atk_cool = maxf(_atk_cool - delta, 0.0)
+
+	if difficulty < LEVELS.size() - 1 or _player == null:
+		_atk = 0
+		_atk_w = move_toward(_atk_w, 0.0, 4.0 * delta)
+		return
+
+	var pos: Vector3 = _car.global_position
+	var tan_i := _T[_idx]
+	var right := tan_i.cross(Vector3.UP)
+	var pp := _player.global_position
+	var rel := pp - pos
+	rel.y = 0.0
+	var ahead := rel.dot(tan_i)
+	var lat := rel.dot(right)
+	var d := ahead if _gap < 25.0 else _gap              # بعيد: مسافة المسار، قريب: المسافة الفعلية
+
+	var pvel: Vector3 = _player.get("velocity")
+	var pv := Vector3(pvel.x, 0.0, pvel.z).dot(tan_i)
+	var cvel: Vector3 = _car.velocity
+	var my_v := Vector3(cvel.x, 0.0, cvel.z).dot(tan_i)
+
+	# هبوط سرعة اللاعب (فرملة أو حادث): بنقيسه كل 0.1 ثانية
+	if _time - _pd_t >= 0.1:
+		if _pd_t > 0.0:
+			_p_decel = (_pd_v - pv) / maxf(_time - _pd_t, 0.01)
+		_pd_t = _time
+		_pd_v = pv
+
+	var half_w := maxf(_W[_idx] * 0.5, 3.0)
+	var wall := maxf(half_w - 0.8, 1.0)
+	var p_lat := _p_lat
+
+	match _atk:
+		0:
+			if _atk_cool <= 0.0 and d > 3.5 and d < 400.0:
+				_atk = 1
+				if debug_print:
+					print("[Bot] لحاق اللاعب: مسافة=", snappedf(d, 1.0))
+		1:
+			if d < -2.0 or d > 450.0:
+				_atk = 0
+			elif ahead < 4.6 and d < 15.0 and absf(lat) < 4.0:
+				_atk = 2
+				_atk_t = 0.0
+				_atk_choice = 1 if _rng.randf() < 0.5 else 2
+				_atk_delay = _rng.randf_range(0.5, 1.5)
+				if debug_print:
+					print("[Bot] وصل ورا اللاعب. القرار: ", "يسبقه" if _atk_choice == 1 else "يستنى")
+		2:
+			_atk_t += delta
+			var hit := _p_decel > 8.0 or bool(_player.get("braking"))
+			if float(_player.get("_wall_time")) > 0.0:
+				hit = true
+			var bc = _player.get("_bump_cd")
+			if bc is Dictionary and not (bc as Dictionary).is_empty():
+				hit = true
+			if d < -2.0:
+				_atk = 0
+			elif ahead > 16.0:
+				_atk = 1
+			elif (_atk_choice == 1 and _atk_t >= _atk_delay) or (_atk_choice == 2 and hit):
+				_atk = 3
+				_atk_t = 0.0
+				var room_r := wall - p_lat
+				var room_l := wall + p_lat
+				_atk_side = 1 if room_r >= room_l else -1
+				if debug_print:
+					print("[Bot] بيسبق اللاعب من ", "اليمين" if _atk_side > 0 else "اليسار", " سبب: ", "قرار" if _atk_choice == 1 else "اللاعب فرمل أو خبط")
+			elif _atk_choice == 2 and _atk_t > 12.0:
+				_atk_choice = 1 if _rng.randf() < 0.5 else 2
+				_atk_t = 0.0
+		3:
+			_atk_t += delta
+			if ahead < -6.0 or _atk_t > 7.0:
+				_atk = 0
+				_atk_cool = 2.0
+				if debug_print:
+					print("[Bot] خلّص التخطي")
+
+	# سرعة اللحاق: بتتزود على قد المسافة، وبتساوي سرعة اللاعب لما نبقى على ضهره
+	var want_gap := 4.2 if (_atk == 2 and _atk_choice == 2) else 3.1
+	if _atk == 1 or _atk == 2:
+		_atk_vdes = maxf(pv + clampf((d - want_gap) * 0.6, -5.0, 45.0), 5.0)
+	if _atk == 3:
+		# أول ما نبدأ نتحرك جنب، بنفضل على نفس سرعته لحد ما نبعد جنبيا، وبعدين ندعس
+		if absf(lat) < 1.5 and ahead < 8.0:
+			_atk_vpass = pv
+		else:
+			_atk_vpass = maxf(my_v, pv + 14.0)
+
+	# الحارة: ورا اللاعب بالظبط، أو جنبه وقت التخطي
+	var target := p_lat + (float(_atk_side) * 2.4 if _atk == 3 else 0.0)
+	target = clampf(target, -wall, wall)
+	_atk_lat = move_toward(_atk_lat, target, (22.0 if _atk == 3 else 12.0) * delta)
+	var want_w := 1.0 if (_atk == 2 or _atk == 3 or (_atk == 1 and ahead < 40.0)) else 0.0
+	_atk_w = move_toward(_atk_w, want_w, 4.0 * delta)
+
+
+# =====================================================
+#  التفادي الطارئ: عربية قدام فرملت فجأة (حتى لو المسافة ضيقة) = تفادي في آخر لحظة
+# =====================================================
+func _update_emergency(delta: float) -> void:
+	_emerg_cool = maxf(_emerg_cool - delta, 0.0)
+	if _emerg_t > 0.0:
+		_emerg_t -= delta
+		return
+
+	var pos: Vector3 = _car.global_position
+	var tan_i := _T[_idx]
+	var right := tan_i.cross(Vector3.UP)
+	var vel: Vector3 = _car.velocity
+	var my_v := Vector3(vel.x, 0.0, vel.z).dot(tan_i)
+	var my_lat := (pos - _P[_idx]).dot(right)
+	var half_w := maxf(_W[_idx] * 0.5, 3.0)
+	var wall := maxf(half_w - 0.8, 1.0)
+
+	var found := false
+	var near := 999.0
+	var t_lat := 0.0
+	var t_v := 0.0
+
+	for n in get_tree().get_nodes_in_group("race_car"):
+		if n == _car:
+			continue
+		var other := n as Node3D
+		if other == null:
+			continue
+		if other == _player and (_atk == 1 or _atk == 2):
+			continue
+		var rel := other.global_position - pos
+		rel.y = 0.0
+		var ahead := rel.dot(tan_i)
+		var lat := rel.dot(right)
+		if ahead < 0.5 or ahead > 45.0 or absf(lat) > 1.9 or ahead >= near:
+			continue
+
+		var ov: Vector3 = other.get("velocity")
+		var their_v := Vector3(ov.x, 0.0, ov.z).dot(tan_i)
+
+		# فرملة العربية القدامية: بنقيس هبوط سرعتها كل 0.1 ثانية
+		var oid := other.get_instance_id()
+		if not _other_hist.has(oid):
+			_other_hist[oid] = Vector2(_time, their_v)
+		else:
+			var prev: Vector2 = _other_hist[oid]
+			if _time - prev.x >= 0.1:
+				_other_decel[oid] = (prev.y - their_v) / (_time - prev.x)
+				_other_hist[oid] = Vector2(_time, their_v)
+
+		var clear := ahead - 2.7                     # المسافة بين الصدامين
+		var closing := my_v - their_v
+		if closing < 2.0:
+			continue
+		var ttc := clear / closing
+		var braking := float(_other_decel.get(oid, 0.0)) > 10.0
+		if ttc < 1.1 or (braking and clear < closing * 1.6 + 4.0):
+			found = true
+			near = ahead
+			t_lat = lat
+			t_v = their_v
+
+	if found:
+		_emerg_seen += delta
+	else:
+		_emerg_seen = maxf(_emerg_seen - delta * 2.0, 0.0)
+
+	# زمن رد الفعل بيختلف حسب المستوى (الأسهل بيتأخر أكتر)
+	if not found or _emerg_seen < float(_lvl["react"]) * 0.8 or _emerg_cool > 0.0:
+		return
+
+	var o_lat := my_lat + t_lat
+	var room_r := wall - o_lat
+	var room_l := wall + o_lat
+	var d := 1
+	if absf(room_r - room_l) < 0.8:
+		d = 1 if my_lat >= o_lat else -1
+	else:
+		d = 1 if room_r > room_l else -1
+
+	var target := clampf(o_lat + float(d) * 2.5, -wall, wall)
+	var maxoff := _max_offset(_idx)
+	var base := clampf(_lane_now * maxoff, -maxoff, maxoff)
+	_emerg_goal = target - base
+	_emerg_t = 1.1
+	_emerg_cool = 1.5
+	_emerg_seen = 0.0
+	_emerg_cap = maxf(t_v + 8.0, 10.0)
+	_blk_state = 0
+	_blk_w = 0.0
+
+	# المحترف والأسطوري بيفحّطوا في الاتجاه عشان يتفادوا في آخر لحظة
+	var skill := float(_lvl["drift"]) if allow_drift else 0.0
+	var speed: float = _car.get("speed")
+	var dmin: float = _car.get("drift_min_speed")
+	var flick := false
+	if skill >= 0.75 and speed > dmin + 4.0 and _drift_state == 0 and _rng.randf() < skill:
+		_drift_dir = d
+		_drift_press = d * int(_steer_sign())
+		_drift_state = 1
+		_drift_t = 0.0
+		_drift_idx0 = _idx
+		_emerg_drift = true
+		flick = true
+
+	if debug_print:
+		print("[Bot] تفادي طارئ ناحية ", "اليمين" if d > 0 else "اليسار", " مسافة=", snappedf(near, 0.1), " تفحيط=", flick)
+
+	_perceive(delta)                                   # نحدّث النقطة المستهدفة فورا
+
+
+# =====================================================
+#  المنافس (اللاعب): اللحاق، المنع، والتباطؤ لو بعيد
+# =====================================================
+func _update_rival(dt: float, pos: Vector3) -> void:
+	if _player == null or not is_instance_valid(_player):
+		_player = null
+		_player_idx = -1
+		for n in get_tree().get_nodes_in_group("race_car"):
+			if n != _car and n.get("is_bot") == false:
+				_player = n as Node3D
+				break
+	if _player == null:
+		_gap = 0.0
+		return
+
+	var pp := _player.global_position
+	if _player_idx < 0:
+		_player_idx = _nearest_global(pp)
+	else:
+		var best := _player_idx
+		var best_d := INF
+		for o in range(-12, 61):
+			var i := _wrap(_player_idx + o)
+			var q := _P[i]
+			var dd := Vector2(q.x - pp.x, q.z - pp.z).length_squared() + (q.y - pp.y) * (q.y - pp.y) * 0.25
+			if dd < best_d:
+				best_d = dd
+				best = i
+		if best_d > 1600.0:
+			best = _nearest_global(pp)
+		_player_idx = best
+
+	var d := _player_idx - _idx
+	if _closed:
+		d = posmod(d + _N / 2, _N) - _N / 2
+	_gap = float(d) * LINE_STEP
+
+	var right_p := _T[_player_idx].cross(Vector3.UP)
+	var lat := (pp - _P[_player_idx]).dot(right_p)
+	if dt > 0.0001:
+		_p_lat_v = lerpf(_p_lat_v, clampf((lat - _p_lat) / dt, -12.0, 12.0), 0.5)
+	_p_lat = lat
+
+	var pv: Vector3 = _player.get("velocity")
+	_p_speed = Vector3(pv.x, 0.0, pv.z).dot(_T[_player_idx])
+
+
+func _update_rubber(delta: float) -> void:
+	var rubber := float(_lvl["rubber"])
+
+	if _player == null or rubber <= 0.05:
+		_far = false
+		_acc_t = 0.0
+		_blk_state = 0
+		_blk_w = move_toward(_blk_w, 0.0, 3.0 * delta)
+		return
+
+	# --- اللاعب بعيد جدا ورانا: "حادث" (تباطؤ + ترنّح بسيط) كل 5 ثواني لحد ما يقرب ---
+	if slow_when_ahead and _gap < -FAR_BEHIND:
+		_far = true
+	elif _gap > -FAR_BEHIND_EXIT or not slow_when_ahead:
+		_far = false
+
+	if _far:
+		_acc_cool -= delta
+		if _acc_cool <= 0.0:
+			_acc_cool = 5.0
+			_acc_t = 1.0 + rubber
+			_mistake_t = 0.5
+			_mistake_steer = _rng.randf_range(0.4, 0.8) * rubber * (1.0 if _rng.randf() < 0.5 else -1.0)
+			if debug_print:
+				print("[Bot] حادث: اللاعب بعيد ", snappedf(-_gap, 1.0), " م")
+	else:
+		_acc_cool = 2.0
+		_acc_t = 0.0
+	if _acc_t > 0.0:
+		_acc_t -= delta
+
+	# --- منع اللاعب لما يقرب من ورا: شغال 3 لـ 6 ثواني، وبعدين مقفول 3 ثواني، وهكذا ---
+	var behind := -_gap
+	var my_speed: float = float(_car.get("speed"))
+	var can_block := _drift_state == 0 and _drift_lane_goal == 0.0 and not _far
+
+	if _blk_state == 0:
+		_blk_cool = maxf(_blk_cool - delta, 0.0)
+		_blk_roll_t -= delta
+		if can_block and _blk_cool <= 0.0 and _blk_roll_t <= 0.0 and behind > BLOCK_MIN and behind < BLOCK_MAX and _p_speed > my_speed - 5.0:
+			_blk_roll_t = 1.0
+			if _rng.randf() < rubber:
+				_blk_state = 1
+				_blk_t = _rng.randf_range(3.0, 6.0)
+				var right := _T[_idx].cross(Vector3.UP)
+				_blk_lat = (_car.global_position - _P[_idx]).dot(right)
+				if debug_print:
+					print("[Bot] بدأ منع اللاعب")
+	else:
+		_blk_t -= delta
+		if not can_block or behind < 1.0 or behind > BLOCK_MAX + 10.0 or _blk_t <= 0.0:
+			_blk_state = 0
+			_blk_cool = 3.0                           # فترة الإيقاف
+			_blk_roll_t = 1.0
+			if debug_print:
+				print("[Bot] وقف المنع 3 ثواني")
+
+	if _blk_state == 1:
+		var maxoff := _max_offset(_idx)
+		var pred := clampf(_p_lat + _p_lat_v * 0.3, -maxoff, maxoff)
+		_blk_lat = move_toward(_blk_lat, pred, 7.0 * delta)
+		_blk_w = move_toward(_blk_w, 1.0, 4.0 * delta)
+	else:
+		_blk_w = move_toward(_blk_w, 0.0, 3.0 * delta)
 
 
 # =====================================================
@@ -786,7 +1229,7 @@ func _check_rescue(delta: float) -> void:
 		_scrape_t = maxf(_scrape_t - delta * 2.0, 0.0)
 
 	# واقف أو محشور
-	if fs < 1.5 and _v_target > 4.0:
+	if fs < 1.0 and _v_target > 4.0:
 		_stuck_t += delta
 	else:
 		_stuck_t = maxf(_stuck_t - delta * 2.0, 0.0)
@@ -802,7 +1245,7 @@ func _check_rescue(delta: float) -> void:
 	var line_y := _P[_idx].y
 	for j in range(_idx - 3, _idx + 13):
 		line_y = minf(line_y, _P[_wrap(j)].y)
-	var fell := pos.y < line_y - fall_depth and not bool(_car.call("is_grounded"))
+	var fell := pos.y < line_y - maxf(fall_depth, 25.0) and not bool(_car.call("is_grounded"))
 
 	# مراقب التقدم: لو ما اتقدمش على المسار في 6 ثواني (بيلف حوالين نفسه أو محشور) يرجع على المسار
 	_prog_t += delta
@@ -818,13 +1261,9 @@ func _check_rescue(delta: float) -> void:
 	var reason := ""
 	if fell:
 		reason = "وقع تحت المسار"
-	elif circling:
-		reason = "ما اتقدمش على المسار"
 	elif _stuck_t > stuck_time:
 		reason = "واقف أو محشور"
-	elif _scrape_t > 3.5:
-		reason = "احتكاك طويل بالجدار"
-	elif _lost_t > 3.0:
+	elif _lost_t > 4.0:
 		reason = "بعيد عن المسار"
 
 	if reason != "":
@@ -855,6 +1294,8 @@ func _snap_to_line() -> void:
 	_drift_state = 0
 	_drift_lane = 0.0
 	_drift_lane_goal = 0.0
+	_blk_state = 0
+	_blk_w = 0.0
 	_mistake_t = 0.0
 	_mistake_steer = 0.0
 	_mistake_slow = false

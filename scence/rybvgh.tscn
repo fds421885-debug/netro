@@ -551,140 +551,140 @@ mesh = SubResource("ArrayMesh_n0584")
 metadata/_smart_track_orig_pos = Vector3(-2.9564512, 5.964463, -4.1615415)
 metadata/_smart_track_applied_pos = Vector3(-2.9564512, 5.940453, -4.1615424)
 
-[node name="_SMART_TRACK_GENERATED" type="Node3D" parent="road" unique_id=1331917739]
+[node name="_SMART_TRACK_GENERATED" type="Node3D" parent="road" unique_id=648585639]
 top_level = true
 metadata/_smart_track_generated = true
 
-[node name="RoadCollision_roadRampLong" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1300292431]
+[node name="RoadCollision_roadRampLong" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=647454612]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/RoadCollision_roadRampLong" unique_id=1883603043]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/RoadCollision_roadRampLong" unique_id=1865379384]
 shape = SubResource("ConcavePolygonShape3D_ujn7m")
 
-[node name="@StaticBody3D@28517" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1673957024]
+[node name="@StaticBody3D@22923" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=186292121]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28517" unique_id=107648383]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22923" unique_id=437739086]
 shape = SubResource("ConcavePolygonShape3D_goc28")
 
-[node name="@StaticBody3D@28518" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=140002628]
+[node name="@StaticBody3D@22924" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=34317620]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28518" unique_id=489231167]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22924" unique_id=687674100]
 shape = SubResource("ConcavePolygonShape3D_wlg10")
 
-[node name="@StaticBody3D@28519" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=541255088]
+[node name="@StaticBody3D@22925" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1421515299]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28519" unique_id=1496550816]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22925" unique_id=1636265604]
 shape = SubResource("ConcavePolygonShape3D_18xr2")
 
-[node name="@StaticBody3D@28520" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=894112901]
+[node name="@StaticBody3D@22926" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=537181471]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28520" unique_id=1130028858]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22926" unique_id=1264605291]
 shape = SubResource("ConcavePolygonShape3D_u1xd4")
 
-[node name="@StaticBody3D@28521" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1535813708]
+[node name="@StaticBody3D@22927" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1917725513]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28521" unique_id=285200277]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22927" unique_id=1106344946]
 shape = SubResource("ConcavePolygonShape3D_bqisp")
 
-[node name="@StaticBody3D@28522" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=625148555]
+[node name="@StaticBody3D@22928" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1899842979]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28522" unique_id=69262436]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22928" unique_id=717100714]
 shape = SubResource("ConcavePolygonShape3D_4g83p")
 
-[node name="@StaticBody3D@28523" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1898405492]
+[node name="@StaticBody3D@22929" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1989176676]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28523" unique_id=362628272]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22929" unique_id=741302148]
 shape = SubResource("ConcavePolygonShape3D_0clly")
 
-[node name="RoadCollision_roadCornerLarge" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=787922665]
+[node name="RoadCollision_roadCornerLarge" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=420648464]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/RoadCollision_roadCornerLarge" unique_id=706431920]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/RoadCollision_roadCornerLarge" unique_id=1917697742]
 shape = SubResource("ConcavePolygonShape3D_qjugw")
 
-[node name="@StaticBody3D@28524" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=2044152095]
+[node name="@StaticBody3D@22930" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=719251950]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28524" unique_id=1414800983]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22930" unique_id=447367696]
 shape = SubResource("ConcavePolygonShape3D_7gs4u")
 
-[node name="@StaticBody3D@28525" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=16107837]
+[node name="@StaticBody3D@22931" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1535131227]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28525" unique_id=392797203]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22931" unique_id=617969338]
 shape = SubResource("ConcavePolygonShape3D_gtcip")
 
-[node name="@StaticBody3D@28526" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=758048541]
+[node name="@StaticBody3D@22932" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=588048210]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28526" unique_id=453056974]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22932" unique_id=1548693199]
 shape = SubResource("ConcavePolygonShape3D_dw8u6")
 
-[node name="@StaticBody3D@28527" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=167585023]
+[node name="@StaticBody3D@22933" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1858007636]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28527" unique_id=1504157523]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22933" unique_id=1160617318]
 shape = SubResource("ConcavePolygonShape3D_5v6i8")
 
-[node name="@StaticBody3D@28528" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=569695061]
+[node name="@StaticBody3D@22934" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=511005687]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28528" unique_id=1274214131]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22934" unique_id=1276938670]
 shape = SubResource("ConcavePolygonShape3D_ljlya")
 
-[node name="@StaticBody3D@28529" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1627881689]
+[node name="@StaticBody3D@22935" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1152769655]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28529" unique_id=753069418]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22935" unique_id=160933688]
 shape = SubResource("ConcavePolygonShape3D_ihjru")
 
-[node name="@StaticBody3D@28530" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1110808853]
+[node name="@StaticBody3D@22936" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1064543288]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@28530" unique_id=1918484335]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/@StaticBody3D@22936" unique_id=155141680]
 shape = SubResource("ConcavePolygonShape3D_t7s1q")
 
-[node name="JumpLip_1" type="Marker3D" parent="road/_SMART_TRACK_GENERATED" unique_id=708816910]
+[node name="JumpLip_1" type="Marker3D" parent="road/_SMART_TRACK_GENERATED" unique_id=808200790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8830414, 6.586975, -24.330536)
 metadata/gap = 14.057518
 metadata/height_difference = 0.40099716
 metadata/landing_position = Vector3(-7.807019, 6.9879723, -38.387848)
 
-[node name="JumpLip_2" type="Marker3D" parent="road/_SMART_TRACK_GENERATED" unique_id=852703741]
+[node name="JumpLip_2" type="Marker3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1120450898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8074856, 7.1193027, -42.771324)
 metadata/gap = 14.565906
 metadata/height_difference = 0.34416103
 metadata/landing_position = Vector3(-7.715043, 7.463464, -57.336937)
 
-[node name="JumpLip_3" type="Marker3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1515405231]
+[node name="JumpLip_3" type="Marker3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1293511320]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.837646, 6.610985, -24.330536)
 metadata/gap = 14.057518
 metadata/height_difference = 0.37698746
 metadata/landing_position = Vector3(-36.761627, 6.9879723, -38.387848)
 
-[node name="JumpLip_4" type="Marker3D" parent="road/_SMART_TRACK_GENERATED" unique_id=781532781]
+[node name="JumpLip_4" type="Marker3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1067802426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.669647, 7.4634905, -57.336937)
 metadata/gap = 14.565906
 metadata/height_difference = -0.34418774
 metadata/landing_position = Vector3(-36.762085, 7.1193027, -42.771324)
 
-[node name="TrackCenterline" type="Node3D" parent="road/_SMART_TRACK_GENERATED" unique_id=195406946]
+[node name="TrackCenterline" type="Node3D" parent="road/_SMART_TRACK_GENERATED" unique_id=515986623]
 metadata/_smart_track_generated = true
 metadata/points = PackedVector3Array(-7.994404, 5.683214, 11.633116, -8.000692, 5.6299815, 13.693972, -8.006981, 5.576749, 15.754827, -8.01327, 5.523516, 17.815681, -8.019559, 5.4702835, 19.876537, -8.025847, 5.4170504, 21.937393, -8.032136, 5.363818, 23.99825, -8.038425, 5.310585, 26.059105, -8.044714, 5.257353, 28.11996, -8.0510025, 5.2041197, 30.180817, -8.057291, 5.1508875, 32.241673, -8.030064, 5.150889, 31.302933, -8.1400585, 5.150889, 32.981125, -8.431809, 5.150889, 34.63539, -8.901573, 5.150889, 36.246914, -9.543791, 5.150889, 37.797363, -10.351135, 5.150889, 39.26905, -11.314579, 5.150889, 40.645096, -12.42346, 5.150889, 41.90954, -13.687902, 5.150889, 43.018417, -15.063945, 5.150889, 43.98186, -16.535633, 5.150889, 44.789207, -18.086082, 5.150889, 45.431427, -19.697605, 5.150889, 45.90119, -21.351868, 5.150889, 46.19294, -23.030064, 5.150889, 46.302933, -24.71661, 5.1508894, 46.194283, -26.365685, 5.1508894, 45.874504, -27.969002, 5.1508894, 45.377457, -29.508327, 5.1508894, 44.709023, -30.966106, 5.1508894, 43.876816, -32.3256, 5.1508894, 42.890163, -33.57104, 5.1508894, 41.75998, -34.658306, 5.1508894, 40.476906, -35.59826, 5.1508894, 39.08471, -36.380516, 5.1508894, 37.599533, -36.99633, 5.1508894, 36.038406, -37.438675, 5.1508894, 34.419144, -37.70231, 5.1508894, 32.76017, -37.783806, 5.1508894, 31.080349, -37.011894, 5.149969, 32.241673, -37.0056, 5.2032013, 30.180817, -36.999313, 5.2564344, 28.11996, -36.993027, 5.3096666, 26.059105, -36.98674, 5.3629, 23.99825, -36.980446, 5.416132, 21.937393, -36.97416, 5.469365, 19.876537, -36.967873, 5.522598, 17.815683, -36.96158, 5.5758305, 15.754827, -36.95529, 5.629063, 13.693972, -36.949005, 5.682296, 11.633116, -36.900536, 6.078658, -3.7219791, -36.89424, 6.1318903, -5.782835, -36.887955, 6.1851234, -7.8436904, -36.881668, 6.2383556, -9.904547, -36.87538, 6.291589, -11.965402, -36.869087, 6.344821, -14.0262575, -36.8628, 6.398054, -16.087114, -36.856514, 6.451287, -18.147968, -36.85022, 6.5045195, -20.208824, -36.843933, 6.557752, -22.26968, -36.837646, 6.610985, -24.330536, -36.761627, 6.9879723, -38.387848, -36.755333, 7.0412045, -40.4487, -36.749046, 7.0944376, -42.50956, -36.74276, 7.14767, -44.57041, -36.736473, 7.200903, -46.63127, -36.73018, 7.254135, -48.692123, -36.723892, 7.3073683, -50.752983, -36.717606, 7.360601, -52.813835, -36.71131, 7.4138336, -54.874695, -36.705025, 7.4670663, -56.935547, -36.69874, 7.520299, -58.996407, -36.584877, 7.9958105, -77.4272, -36.45085, 7.9958105, -79.10364, -36.13543, 7.9958105, -80.753555, -35.642624, 7.9958105, -82.358185, -34.978256, 7.9958105, -83.89928, -34.14991, 7.9958105, -85.359245, -33.166847, 7.9958105, -86.721344, -32.039963, 7.9958105, -87.96976, -30.759764, 7.9958105, -89.06041, -29.37006, 7.9958105, -90.00404, -27.886955, 7.9958105, -90.79022, -26.327465, 7.9958105, -91.410164, -24.709377, 7.9958105, -91.85679, -23.051102, 7.9958105, -92.1248, -21.371504, 7.9958105, -92.21074, -22.178185, 7.995801, -92.25121, -20.504255, 7.995801, -92.08875, -18.859928, 7.995801, -91.74538, -17.263897, 7.995801, -91.22542, -15.734306, 7.995801, -90.53499, -14.288602, 7.995801, -89.681984, -12.943384, 7.995801, -88.67595, -11.714262, 7.995801, -87.528046, -10.645492, 7.995801, -86.22952, -9.725584, 7.995801, -84.824005, -8.964688, 7.995801, -83.32777, -8.3713045, 7.995801, -81.75798, -7.9522033, 7.995801, -80.13255, -7.7123632, 7.995801, -78.469955, -7.6549435, 7.995801, -76.78915, -7.652156, 7.9957905, -77.945496, -7.6584444, 7.942558, -75.88464, -7.6647334, 7.889325, -73.823784, -7.6710224, 7.8360925, -71.762924, -7.677311, 7.78286, -69.70207, -7.6835995, 7.7296267, -67.64122, -7.689888, 7.6763945, -65.58036, -7.696177, 7.6231613, -63.51951, -7.702466, 7.569929, -61.45865, -7.7087545, 7.516696, -59.397797, -7.715043, 7.463464, -57.336937, -7.8074856, 7.1193027, -42.771324, -7.813774, 7.06607, -40.710464, -7.820063, 7.0128374, -38.649612, -7.826352, 6.9596047, -36.588753, -7.8326406, 6.906372, -34.5279, -7.838929, 6.853139, -32.46704, -7.8452177, 6.7999067, -30.406187, -7.8515067, 6.7466736, -28.345331, -7.8577957, 6.6934414, -26.284475, -7.8640842, 6.6402082, -24.22362, -7.870373, 6.586976, -22.162764, -7.956134, 6.0546484, -4.1495876, -7.9624224, 6.001416, -2.0887334, -7.968711, 5.948184, -0.027879477, -7.9750004, 5.894951, 2.032975, -7.981289, 5.8417187, 4.093828, -7.9875774, 5.7884865, 6.154682, -7.993866, 5.7352543, 8.215538, -8.0001545, 5.682022, 10.27639, -8.006444, 5.62879, 12.337244, -8.0127325, 5.5755577, 14.398098, -8.019021, 5.5223255, 16.458952)
 metadata/widths = PackedFloat32Array(6.9026594, 6.9026594, 6.902659, 6.90266, 6.9026594, 6.9026594, 6.9026594, 6.902659, 6.90266, 6.9026594, 6.9026594, 6.902702, 6.8954678, 6.89064, 6.8882246, 6.8882236, 6.89064, 6.8954654, 6.9027014, 6.895468, 6.890636, 6.888225, 6.888226, 6.8906436, 6.8954678, 6.9026985, 6.895468, 6.8906384, 6.888221, 6.8882236, 6.89064, 6.8954625, 6.9027047, 6.8954673, 6.8906374, 6.888229, 6.8882265, 6.890638, 6.895472, 6.902697, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.90266, 6.902705, 6.8954716, 6.890638, 6.8882265, 6.8882236, 6.8906407, 6.8954654, 6.902709, 6.8954697, 6.8906302, 6.8882184, 6.8882284, 6.890636, 6.895463, 6.9027014, 6.9027033, 6.895476, 6.8906436, 6.888226, 6.88822, 6.890639, 6.895471, 6.902701, 6.895471, 6.890643, 6.8882265, 6.888227, 6.8906407, 6.8954697, 6.9026995, 6.9026594, 6.9026594, 6.902659, 6.90266, 6.9026594, 6.9026594, 6.9026594, 6.902659, 6.90266, 6.9026594, 6.9026594, 6.9026594, 6.9026594, 6.902659, 6.90266, 6.9026594, 6.9026594, 6.9026594, 6.902659, 6.90266, 6.9026594, 6.9026594, 6.90266, 6.90266, 6.9026594, 6.9026604, 6.90266, 6.90266, 6.90266, 6.9026594, 6.9026604, 6.90266, 6.90266)
 metadata/closed = false
 
-[node name="TrackCenterlineVisual" type="MeshInstance3D" parent="road/_SMART_TRACK_GENERATED" unique_id=945500010]
+[node name="TrackCenterlineVisual" type="MeshInstance3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1998483848]
 material_override = SubResource("StandardMaterial3D_efmo2")
 mesh = SubResource("ArrayMesh_04u6x")
 metadata/_smart_track_generated = true
 
-[node name="SideWalls" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1825687102]
+[node name="SideWalls" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=795717903]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/SideWalls" unique_id=1833945244]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/SideWalls" unique_id=1036460528]
 shape = SubResource("ConcavePolygonShape3D_lmfue")
 
-[node name="VisibleGuardrails" type="MeshInstance3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1265478847]
+[node name="VisibleGuardrails" type="MeshInstance3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1976446774]
 material_override = SubResource("StandardMaterial3D_28iqa")
 mesh = SubResource("ArrayMesh_2oxkv")
 
-[node name="GapPatchCollision" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=70564382]
+[node name="GapPatchCollision" type="StaticBody3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1131632055]
 
-[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/GapPatchCollision" unique_id=1217162684]
+[node name="Shape" type="CollisionShape3D" parent="road/_SMART_TRACK_GENERATED/GapPatchCollision" unique_id=887254541]
 shape = SubResource("ConcavePolygonShape3D_sf5x0")
 
-[node name="GapPatchVisual" type="MeshInstance3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1795107591]
+[node name="GapPatchVisual" type="MeshInstance3D" parent="road/_SMART_TRACK_GENERATED" unique_id=1981684062]
 material_override = SubResource("StandardMaterial3D_vajgx")
 mesh = SubResource("ArrayMesh_tso78")
 
@@ -725,17 +725,6 @@ mesh = SubResource("ArrayMesh_dka0l")
 
 [node name="car4" parent="." unique_id=901928609 instance=ExtResource("9_ujn7m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.482227, 9.430252, -4.0559006)
-bot_debug_draw = true
-cars_collide = true
-
-[node name="car5" parent="." unique_id=1631232546 instance=ExtResource("9_ujn7m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.786613, 9.430252, 7.3175755)
-bot_difficulty = 3
-bot_debug_draw = true
-cars_collide = true
-
-[node name="car6" parent="." unique_id=339739674 instance=ExtResource("9_ujn7m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.786613, 9.430252, -22.01731)
 bot_difficulty = 4
 bot_debug_draw = true
 cars_collide = true

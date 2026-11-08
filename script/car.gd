@@ -105,9 +105,15 @@ var state: State = State.OFF
 @export var bot_start_delay := 0.0       # ثواني ينتظرها البوت قبل ما يتحرك
 @export var bot_debug_draw := false      # يرسم مسار البوت (للتجربة)
 @export var bot_allow_drift := true      # يسمح للبوت بالتفحيط (حسب المستوى)
+@export_range(0.0, 0.3, 0.005) var legend_speed_gap := 0.03   # في المستوى الأسطوري بس: البوت أبطأ من اللاعب بالنسبة دي (0.03 = 3%) عشان اللاعب يقدر يلحقه ويعدّيه. 0 = نفس السرعة بالظبط
 @export var bot_full_speed := true        # البوت بسرعة اللاعب القصوى بالظبط (المستوى بيفرق في اللفات والأخطاء والتفحيط). اقفله لو عايز المستويات الأبطأ تمشي أبطأ
 @export var cars_collide := false        # false: العربيات تعدّي من بعض (مفيش تكدّس ولا تعليق ولا نفخ). true: تتصادم
 @export var bot_cap_decel := 18.0        # سرعة تهدئة البوت لما يطلع من سرعة اللفة (م/ث²)
+
+@export_group("Car Contact")
+@export var car_bumps := true            # لو عربيتين خبطوا في بعض: خبطة حقيقية (واحدة بتبطأ والتانية بتنزلق) بدل ما يعدّوا من بعض كأنهم أشباح
+@export_range(0.0, 2.0, 0.1) var bump_strength := 1.0
+@export_range(0.0, 1.0, 0.05) var player_assist := 0.5   # مساعد اللاعب في المنعطفات والتفحيط (بيعرف الدورة من خط المسار وبيهدّي اللف). 0 = مقفول
 
 @export_group("Auto Collider")
 @export var auto_collider := true        # يعمل كوليدر على شكل الموديل بالظبط وقت التشغيل (Convex Hull من المجسم)
@@ -234,6 +240,10 @@ var _wall_time := 0.0
 var _collider_node: CollisionShape3D
 var bot_left := false                   # بيتحدد من BotDriver لو is_bot
 var bot_speed_cap := 0.0                # سقف سرعة من BotDriver (0 = من غير سقف)
+var bot_accel_floor := 0.08             # أقل نسبة تسارع قرب السقف (البوت بيرفعها وهو بيلحق اللاعب)
+var bot_speed_mult := 1.0               # مضاعف سقف السرعة (للبوت لما يلحق اللاعب)
+var assist_yaw := 0.0                   # تعديل لف من مساعد اللاعب (راد/ث، + = يمين)
+var _bump_cd := {}
 var bot_right := false
 var _ray_exclude: Array[RID] = []       # أشعة الكفرات ما بتشوفش العربيات التانية
 var _exclude_timer := 0.0
@@ -269,6 +279,13 @@ func _ready() -> void:
 	# الكفرات هي اللي بتمسك الأرض (أشعة)، والكوليدر بتاع الهيكل بيحمي من الحيطان بس، فالحركة "عائمة"
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	add_to_group("race_car")
+	if not is_bot and player_assist > 0.0:
+		var assist_script = load("res://script/player_assist.gd")
+		if assist_script != null:
+			var an := Node.new()
+			an.name = "PlayerAssist"
+			an.set_script(assist_script)
+			add_child(an)
 	if not cars_collide:
 		# العربيات على طبقة خاصة ومش بتصطدم ببعض، لكن بتصطدم بالمضمار والجدران
 		collision_layer = 2
@@ -324,6 +341,101 @@ func get_forward() -> Vector3:
 
 func is_grounded() -> bool:
 	return _grounded
+
+
+# =====================================================
+#  خبط العربيات في بعض: فصل الأجسام + تبادل زخم + دوران وانزلاق (من غير ما يتحشروا)
+# =====================================================
+func _check_car_bumps(delta: float) -> void:
+	if not car_bumps:
+		return
+
+	for k in _bump_cd.keys():
+		_bump_cd[k] = float(_bump_cd[k]) - delta
+		if float(_bump_cd[k]) <= 0.0:
+			_bump_cd.erase(k)
+
+	var inv := global_transform.affine_inverse()
+	var my_id := get_instance_id()
+
+	for n in get_tree().get_nodes_in_group("race_car"):
+		var other := n as CharacterBody3D
+		if other == null or other == self:
+			continue
+		var oid := other.get_instance_id()
+		if my_id > oid:
+			continue                         # كل زوج بيتعالج مرة واحدة
+
+		var local := inv * other.global_position
+		var px := 1.2 - absf(local.x)
+		var pz := 2.5 - absf(local.z)
+		if px <= 0.0 or pz <= 0.0 or absf(local.y) > 1.4:
+			continue
+
+		# محور الاصطدام: الجانب (عرض) أو المقدمة/المؤخرة (طول)، حسب أقل تداخل
+		var side_hit := px < pz
+		var n_local := Vector3.ZERO
+		if side_hit:
+			n_local.x = 1.0 if local.x >= 0.0 else -1.0
+		else:
+			n_local.z = 1.0 if local.z >= 0.0 else -1.0
+		var normal := global_transform.basis * n_local        # من عربيتي ناحية التانية
+		normal.y = 0.0
+		normal = normal.normalized()
+		var pen := minf(px, pz)
+
+		# نفصل العربيتين عن بعض عشان ما يتداخلوش
+		global_position -= normal * pen * 0.5
+		other.global_position += normal * pen * 0.5
+
+		var va := Vector3(velocity.x, 0.0, velocity.z)
+		var vb := Vector3(other.velocity.x, 0.0, other.velocity.z)
+		var vn := (va - vb).dot(normal)               # سرعة التقارب
+
+		if vn > 0.3 and not _bump_cd.has(oid):
+			var j := (1.0 + 0.4) * vn * 0.5 * bump_strength   # كتلة متساوية ومعامل ارتداد 0.4
+			_bump_cd[oid] = 0.25
+			_collision_response(-normal, j, side_hit, local.z)
+			if other.has_method("_collision_response"):
+				other.call("_collision_response", normal, j, side_hit, -local.z)
+
+
+# push_dir: الاتجاه اللي العربية بتتدفع ناحيته. j: مقدار تغيّر السرعة. offset: مكان الخبطة على طول العربية
+func _collision_response(push_dir: Vector3, j: float, side_hit: bool, offset: float) -> void:
+	var p := Vector3(push_dir.x, 0.0, push_dir.z)
+	if p.length() < 0.01:
+		return
+	p = p.normalized()
+
+	velocity += p * j
+
+	var fwd := get_forward()
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var right := fwd.cross(Vector3.UP)
+
+	# السرعة الأمامية بتتأثر بنفس الدفعة (خبطة من قدام تبطّأ، ومن ورا تزوّد)
+	speed = clampf(speed + p.dot(fwd) * j, -max_reverse_speed_safe(), max_speed * 1.8)
+
+	# العزم: الخبطة بعيد عن مركز العربية بتدوّرها
+	var jj := minf(j, 14.0)
+	var yaw := 0.0
+	if side_hit:
+		yaw = -signf(p.dot(right)) * clampf(offset * 0.5, -1.2, 1.2) * jj * 0.014
+	else:
+		yaw = p.dot(right) * jj * 0.015
+	rotate_y(yaw)
+
+	# تماسك أقل لحظة: انزلاق
+	var slide := clampf(j / 12.0, 0.15, 0.7)
+	if _landing_timer <= 0.0:
+		_landing_total = slide
+	_landing_timer = maxf(_landing_timer, slide)
+	_wobble_vel += randf_range(-1.0, 1.0) * minf(j, 12.0) * 0.3
+
+
+func max_reverse_speed_safe() -> float:
+	return 12.0
 
 
 # يصفّر حركة العربية بالكامل (للبوت بعد الرجوع للمضمار، أو أي إعادة وضع)
@@ -564,6 +676,7 @@ func _physics_process(delta: float) -> void:
 	_update_drift(delta)
 	_update_steering(delta)
 	_update_velocity(delta)
+	_check_car_bumps(delta)
 	_update_surface()
 	_update_dynamics(delta)
 	_update_suspension(delta)
@@ -666,6 +779,8 @@ func _update_speed(delta: float) -> void:
 	else:
 		var cap := max_speed * surface_top * (boost_mult_now if boost_timer > 0.0 else 1.0)
 		var cap_decel := 6.0 * surface_rolling
+		if is_bot:
+			cap *= bot_speed_mult
 		if is_bot and bot_speed_cap > 0.0:
 			cap = minf(cap, bot_speed_cap)
 			cap_decel = bot_cap_decel
@@ -673,7 +788,7 @@ func _update_speed(delta: float) -> void:
 			speed = move_toward(speed, cap, cap_decel * delta)
 		else:
 			var ratio := clampf(speed / cap, 0.0, 1.0)
-			var a := acceleration * maxf(1.0 - ratio * ratio, 0.08)
+			var a := acceleration * maxf(1.0 - ratio * ratio, bot_accel_floor if is_bot else 0.08)
 			if boost_timer > 0.0:
 				a = maxf(a, acceleration * 0.8)
 			speed = move_toward(speed, cap, a * delta)
@@ -759,6 +874,10 @@ func _update_steering(delta: float) -> void:
 		dir_sign = 1.0
 
 	rotate_y(-steer_value * steer_sign * rate_turn * speed_factor * dir_sign * delta)
+
+	# مساعد اللف (للاعب): تعديل خفيف نحو مسار الدورة
+	if absf(assist_yaw) > 0.0001 and not _in_air():
+		rotate_y(-assist_yaw * delta)
 
 	# ترنح بعد الهبوط: العربية بتلف شوية لحد ما يهدا أو اللاعب يعدّلها
 	if absf(_wobble_vel) > 0.01 and _grounded:
