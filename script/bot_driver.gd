@@ -34,6 +34,11 @@ const LEVELS := [
 const LANE_SLOTS: Array[float] = [-0.5, 0.5, 0.0, -0.7, 0.7, -0.25, 0.25, -0.6, 0.6]
 const LANE_MAX := 0.7
 const LINE_STEP := 2.0
+const CORNER_LOOK_MIN := 0.6                     # مسافة النظر في أضيق دورة كنسبة من العادية (أقل = بيتبع المنحنى أدق ومبيقطعش)
+const FAST_CORNER_CAUTION := 1.3                 # وقت السرعة العالية (لحاق): 1 = أقصى سرعة تقدر العربية تلف بيها، 1.3 = أجرأ شوية
+const PASS_TIME := 3.0                           # الأسطوري بيحسب السرعة اللازمة عشان يوصل اللاعب ويعدّيه في المدة دي (ثواني)
+const PASS_MARGIN := 6.0                         # المسافة اللي لازم يعدّيها قدام اللاعب عشان نعتبره سبقه (متر)
+const ACCEL_FLOOR := 0.8                         # أقل نسبة تسارع قرب السقف: بيخلي البوت يدعس بقوة بعد الدورات بدل ما يزيد سرعته ببطء (الأصلي 0.08)
 
 # --- التفحيط: بيدخل الدورة من الجنب الداخلي، ويبدأ قبلها بـ 14 م، ويخرج لما تخلص ---
 const DRIFT_K := 0.035
@@ -63,6 +68,9 @@ enum Mode { WAIT, DRIVE }
 @export var full_speed := true                  # سرعة البوت القصوى = سرعة اللاعب (المستوى بيفرق في اللفات والأخطاء والتفحيط)
 @export var follow_car_settings := true         # يقرأ المستوى والإعدادات من العربية (مجموعة Bot على الـ root)
 @export var strip_extras := true                # يمسح الكاميرا والإضاءة والبيئة لو العربية منسوخة من car.tscn
+@export_range(0.05, 3.0, 0.05) var vreq_interval := 0.5   # كل كام ثانية البوت يحدّث السرعة المطلوبة عشان يسبق اللاعب
+@export_range(0.0, 10.0, 0.1) var chase_safe_bonus := 1.5   # حد أمان للسرعة وقت اللحاق: مهما كان legend_catch_max، السرعة مش بتعدّي (1 + الرقم ده) × السرعة العادية. 1.5 = 2.5 ضعف (نفس حد الكود الأصلي). فوق كده الفرامل والدورات مش بتلحق والعربية بتخبط وتضيّع وقتها
+@export_range(0.0, 1000.0, 0.05) var legend_catch_max := 100.0   # أقصى زيادة في سرعة الأسطوري فوق العادية وقت اللحاق (100 = عملياً من غير سقف، السرعة المحسوبة PASS_TIME هي اللي بتحدد). بتتغيّر من الـ Inspector
 
 @export_group("Safety")
 @export var rescue := true                      # لو اتحشر أو خرج برا المسار أو وقع: يرجع على المسار تلقائي
@@ -70,6 +78,11 @@ enum Mode { WAIT, DRIVE }
 @export var stuck_time := 3.0                   # لو واقف المدة دي يرجع على المسار
 @export var lost_distance := 25.0               # بعد كام متر من منتصف المسار يعتبر ضايع
 @export var rescue_log := true                  # يطبع في Output سبب أي رجوع للمسار (مهم لو حصل رجوع من غير سبب)
+
+@export_group("Walls")
+@export var avoid_walls := true                 # البوت يشوف الجدران اللي طالعة في المسار (حتى لو متحطوطة غلط) ويتفاداها أو يهدّي قبلها
+@export var wall_ray_height := 0.6              # ارتفاع الأشعة فوق الأرض (لازم يكون أقل من ارتفاع الجدار)
+@export var wall_car_half_width := 1.0          # نص عرض العربية (بيتحسب في الفحص)
 
 @export_group("Debug")
 @export var debug_draw := false                 # يرسم مسار البوت (الخط الأخضر) والنقطة اللي بيطاردها (الأصفر)
@@ -147,6 +160,9 @@ var _atk_lat := 0.0
 var _atk_w := 0.0
 var _atk_vdes := 0.0
 var _atk_vpass := 0.0
+var _vreq_t := 0.0
+var _vreq_atk := -1
+var _atk_vreq := 0.0                             # السرعة المطلوبة عشان يوصل اللاعب ويعدّيه في PASS_TIME ثانية
 var _pd_t := 0.0
 var _pd_v := 0.0
 var _p_decel := 0.0
@@ -154,7 +170,11 @@ var _p_decel := 0.0
 # --- اللاعب (المنافس) ---
 var _player: Node3D
 var _player_idx := -1
-var _gap := 0.0                                  # + اللاعب قدامنا، - ورانا (بالمتر على المسار)
+var _gap := 0.0                                  # + اللاعب قدامنا، - ورانا (بالمتر على المسار، على المضمار كله من غير لف نص لفة)
+var _bot_prog := 0.0                             # تقدم البوت التراكمي على الخط (بالنقاط، بيعدّ اللفات)
+var _bot_last_idx := -1
+var _pl_prog := 0.0                              # تقدم اللاعب التراكمي على الخط
+var _pl_last_idx := -1
 var _p_lat := 0.0
 var _p_lat_v := 0.0
 var _p_speed := 0.0
@@ -167,6 +187,14 @@ var _blk_cool := 0.0
 var _blk_roll_t := 0.0
 var _blk_w := 0.0
 var _blk_lat := 0.0
+
+# --- الجدران الطالعة في المسار ---
+var _wall_off := 0.0                             # إزاحة الحارة لتفادي الجدار (متر)
+var _wall_goal := 0.0
+var _wall_hold := 0.0
+var _wall_block_v := 999.0
+var _wall_scan_t := 0.0
+var _wall_clear_now := 9999.0
 
 # --- غلطات ---
 var _mistake_t := 0.0
@@ -454,6 +482,14 @@ func _build_line(raw: PackedVector3Array, rw: PackedFloat32Array, closed_in: boo
 		print("[Bot] خط المسار: ", _N, " نقطة، طول ", snappedf(total, 1.0), " م، مقفول=", closed)
 
 
+# الفرق بين نقطتين على الخط (لو مقفول: أقصر طريق)
+func _idx_delta(a: int, b: int) -> int:
+	var d := b - a
+	if _closed:
+		d = posmod(d + _N / 2, _N) - _N / 2
+	return d
+
+
 func _nearest_global(pos: Vector3) -> int:
 	var best := 0
 	var best_d := INF
@@ -595,6 +631,10 @@ func _perceive(dt: float) -> void:
 		kmax = maxf(kmax, _K[_wrap(j)])
 	var squeeze := clampf(1.0 - (kmax - 0.008) * 35.0, 0.0, 1.0)
 
+	# الدورة: بنقصّر مسافة النظر قدام عشان العربية تتبع المنحنى بدل ما تقطع الدورة وتخبط في الجدار الداخلي
+	_look_dist = maxf(_look_dist * lerpf(1.0, CORNER_LOOK_MIN, clampf((kmax - 0.01) * 25.0, 0.0, 1.0)), 6.0)
+	ti = _wrap(_idx + int(_look_dist / LINE_STEP))
+
 	var maxoff := _max_offset(ti)
 	var lane_m := clampf(_lane_now * maxoff * squeeze + _avoid_off, -maxoff, maxoff)
 
@@ -611,6 +651,8 @@ func _perceive(dt: float) -> void:
 	var half_t := maxf(_W[ti] * 0.5, 3.0)
 	lane_m = clampf(lane_m + _drift_lane, -(half_t - 0.9), half_t - 0.9)
 	lane_m = lerpf(lane_m, clampf(_atk_lat, -(half_t - 0.8), half_t - 0.8), _atk_w)   # لزق ورا اللاعب أو تخطيه
+
+	lane_m = _wall_adjust(pos, lane_m, half_t, dt)   # تفادي أي جدار طالع قدامنا
 
 	var right_t := _T[ti].cross(Vector3.UP)
 	_target_point = _P[ti] + right_t * lane_m
@@ -632,6 +674,140 @@ func _perceive(dt: float) -> void:
 
 
 # =====================================================
+#  الجدران الطالعة في المسار: أشعة على خط الحارة قدام العربية
+#  - بتتجاهل العربيات وأرض الطريق، وبتعتبر جدار أي سطح رأسي (أو أي جسم في مجموعة track_wall)
+#  - لو الحارة الحالية فيها جدار: بيدوّر على أقرب حارة فاضية ويروحلها
+#  - لو مفيش حارة فاضية خالص: بيهدّي بحيث يقدر يقف قبل الجدار
+# =====================================================
+func _is_wall_hit(h: Dictionary, dir: Vector3) -> bool:
+	var col = h.get("collider")
+	if col == null or col == _car or col is CharacterBody3D:
+		return false
+	var n: Vector3 = h["normal"]
+	if absf(n.y) > (0.7 if col.is_in_group("track_wall") else 0.5):
+		return false                                      # أرض أو ميل خفيف مش جدار
+	return n.dot(dir) < -0.15                             # بيواجهنا (مش جدار موازي لينا)
+
+
+# الجدار ده طالع جوه الطريق فعلا؟ (الجدران العادية على أطراف الطريق مش بتتحسب، عشان ما نبطّأش ولا نتشعبط على الحواف)
+func _intrudes_road(hp: Vector3, around: int) -> bool:
+	var bi := around
+	var bd := INF
+	for o in range(-3, 4):
+		var k := _wrap(around + o)
+		var dd := Vector2(_P[k].x - hp.x, _P[k].z - hp.z).length_squared()
+		if dd < bd:
+			bd = dd
+			bi = k
+	var lat := (hp - _P[bi]).dot(_T[bi].cross(Vector3.UP))
+	var hw := maxf(_W[bi] * 0.5, 3.0)
+	return absf(lat) < hw - 1.5
+
+
+# المسافة اللي نقدر نمشيها على الحارة دي قبل ما نخبط في جدار (9999 = فاضية)
+func _lane_clear_dist(pos: Vector3, lane: float, look: float, my_lat: float, space: PhysicsDirectSpaceState3D, excl: Array[RID]) -> float:
+	var steps := clampi(int(ceil(look / 4.0)), 3, 12)
+	var prev := pos
+	prev.y = _P[_idx].y + wall_ray_height
+	var travelled := 0.0
+	for s in range(1, steps + 1):
+		var i := _wrap(_idx + s * 2)
+		var d := float(s) * 4.0
+		var lat := lerpf(my_lat, lane, clampf(d / 12.0, 0.0, 1.0))
+		var q := _P[i] + _T[i].cross(Vector3.UP) * lat
+		q.y = _P[i].y + wall_ray_height
+		var seg := q - prev
+		var seg_len := seg.length()
+		if seg_len < 0.05:
+			continue
+		var dir := seg / seg_len
+		var side := Vector3(-dir.z, 0.0, dir.x)
+		if side.length_squared() < 0.0001:
+			side = Vector3.RIGHT
+		side = side.normalized()
+		var best := INF
+		for off in [-wall_car_half_width, 0.0, wall_car_half_width]:
+			var q_from: Vector3 = prev + side * float(off)
+			var q_to: Vector3 = q + side * float(off)
+			var params := PhysicsRayQueryParameters3D.create(q_from, q_to, 0xFFFFFFFF & ~2, excl)
+			var h := space.intersect_ray(params)
+			if not h.is_empty() and _is_wall_hit(h, dir) and _intrudes_road(h["position"], i):
+				best = minf(best, q_from.distance_to(h["position"]))
+		if best < INF:
+			return travelled + best
+		travelled += seg_len
+		prev = q
+	return 9999.0
+
+
+func _wall_adjust(pos: Vector3, lane_m: float, half_t: float, dt: float) -> float:
+	if not avoid_walls or _N < 3:
+		_wall_block_v = 999.0
+		return lane_m
+
+	# الفحص بيتعمل كل 0.05 ثانية بس عشان الأداء
+	if _time - _wall_scan_t >= 0.05:
+		_wall_scan_t = _time
+		var speed := absf(float(_car.get("speed")))
+		var look := clampf(8.0 + speed * 1.1, 12.0, 44.0)
+		var space: PhysicsDirectSpaceState3D = _car.get_world_3d().direct_space_state
+		var excl: Array[RID] = []
+		for n in get_tree().get_nodes_in_group("race_car"):
+			if n is CollisionObject3D:
+				excl.append((n as CollisionObject3D).get_rid())
+		var right := _T[_idx].cross(Vector3.UP)
+		var my_lat := (pos - _P[_idx]).dot(right)
+		var lim := maxf(half_t - 0.9, 1.0)
+		var base_lane := clampf(lane_m, -lim, lim)
+
+		var clear0 := _lane_clear_dist(pos, base_lane, look, my_lat, space, excl)
+		_wall_clear_now = clear0
+		var block_v := 999.0
+		if clear0 >= 9000.0:
+			# الحارة فاضية
+			if _wall_hold > 0.0:
+				_wall_hold -= 0.05                    # نفضل على الإزاحة شوية لحد ما ضهر العربية يعدّي الجدار
+			else:
+				_wall_goal = 0.0
+		else:
+			# فيه جدار: ندور على أقرب حارة فاضية (يفضّل ناحية منتصف الطريق)
+			var pref := 1.0 if base_lane <= 0.0 else -1.0
+			var found := false
+			var best_c := base_lane
+			var best_clear := clear0
+			for st in range(1, 9):
+				for sg in [pref, -pref]:
+					var c := base_lane + float(sg) * float(st) * 0.9
+					if c > lim or c < -lim:
+						continue
+					var cl := _lane_clear_dist(pos, c, look, my_lat, space, excl)
+					if cl >= 9000.0:
+						found = true
+						best_c = c
+						best_clear = cl
+						break
+					if cl > best_clear:
+						best_clear = cl
+						best_c = c
+				if found:
+					break
+			_wall_goal = best_c - lane_m
+			_wall_hold = 0.8
+			if not found:
+				# مفيش مهرب: نهدّي بحيث نقدر نقف قبل الجدار
+				var ab := float(_car.get("brake_decel")) * 0.75
+				if best_clear < 30.0:
+					block_v = maxf(sqrt(maxf(2.0 * ab * (best_clear - 3.5), 0.0)), 6.0)
+		_wall_block_v = block_v
+		if debug_print and (clear0 < 9000.0):
+			print("[Bot] جدار قدام على بعد ", snappedf(clear0, 0.1), " م | إزاحة=", snappedf(_wall_goal, 0.1), " | سقف سرعة=", snappedf(block_v, 0.1))
+
+	_wall_off = move_toward(_wall_off, _wall_goal, 9.0 * maxf(dt, 0.016))
+	var lim2 := maxf(half_t - 0.8, 1.0)
+	return clampf(lane_m + _wall_off, -lim2, lim2)
+
+
+# =====================================================
 #  السرعة: سقف حسب انحناء المسار قدام العربية
 # =====================================================
 func _plan_speed() -> void:
@@ -650,21 +826,33 @@ func _plan_speed() -> void:
 	if _player != null and _gap > CATCH_START and not is_legend:
 		catch_f = rubber * clampf((_gap - CATCH_START) / CATCH_RANGE, 0.0, 1.0)
 	var catch_mult := 1.0 + CATCH_MAX * catch_f
-	_car.set("bot_speed_mult", 2.5 if _atk >= 1 else catch_mult)
-	_car.set("bot_accel_floor", 0.5 if _atk >= 1 else 0.08)
+	var chasing := _atk >= 1                          # الأسطوري بيلحق اللاعب أو بيسبقه
+	# وقت اللحاق: سقف السرعة = السرعة المطلوبة للوصول للاعب وتعدّيه في PASS_TIME ثانية (على الأقل سرعتنا العادية، وعلى الأكتر legend_catch_max فوقها).
+	# التهدئة قبل الدورات لسه شغالة، فالزيادة بتبان في الاستقامات
+	var normal_top := max_speed * boost
+	var chase_top := normal_top
+	if chasing:
+		chase_top = clampf(_atk_vreq, normal_top, normal_top * (1.0 + minf(legend_catch_max, chase_safe_bonus)))
+	_car.set("bot_speed_mult", chase_top / maxf(normal_top, 1.0) if chasing else catch_mult)
+	_car.set("bot_accel_floor", 0.9 if _atk >= 1 else ACCEL_FLOOR)
 	var top := max_speed * top_frac * boost * catch_mult
-	if _atk >= 1:
-		top = max_speed * 2.5 * boost                  # الحد بيجي من الدورات واللاعب بس
+	if chasing:
+		top = chase_top                                  # وقت اللحاق: السرعة المحسوبة
 	var ts: float = _car.get("turn_speed")
 	var hturn: float = _car.get("high_speed_turn")
 	var dmult: float = _car.get("drift_turn_mult")
 	var skill := float(_lvl["drift"]) if allow_drift else 0.0
 	ts *= lerpf(1.0, dmult, skill)             # المفحّط بيلف أسرع
 	var caution := float(_lvl["caution"]) * (1.0 + 0.15 * catch_f)   # وهو بيلحق بياخد الدورات أجرأ شوية
+	if top > max_speed * boost * 1.02:
+		# سرعة أعلى من العادي (لحاق): أقصى سرعة في الدورة بتتحسب على قد ما العربية تقدر تلف، عشان ما تخبطش في الجدار الخارجي وتخسر سرعتها
+		caution = minf(caution, FAST_CORNER_CAUTION)
 	var ab := float(_car.get("brake_decel")) * 0.75       # نفس القيمة اللي اتجربت في المحاكاة
 
 	var ahead_v := top
-	for k in range(0, 36):
+	# مسافة النظر قدام لازم تغطي مسافة الفرملة من السرعة الحالية (كل ما السرعة تزيد، بنبص أبعد)
+	var look_n := clampi(int(speed * speed / (2.0 * ab) / LINE_STEP) + 14, 36, 160)
+	for k in range(0, look_n):
 		var kap := _K[_wrap(_idx + k)]
 		var r := 1.0 / maxf(kap, 0.0006)
 		var vs := ts * r / (1.0 + ts * r * (1.0 - hturn) / maxf(max_speed, 1.0))
@@ -685,9 +873,14 @@ func _plan_speed() -> void:
 		_v_target = minf(_v_target, maxf(speed * (1.0 - 0.65 * rubber), 8.0))
 	if _avoid_block_v < 900.0:
 		_v_target = minf(_v_target, _avoid_block_v)
+	if _wall_block_v < 900.0:
+		_v_target = minf(_v_target, _wall_block_v)
 	if _emerg_t > 0.0 and _atk != 3:
 		_v_target = minf(_v_target, _emerg_cap)
-	_car.set("bot_cap_decel", 30.0 if _emerg_t > 0.0 else _cap_decel_base)
+	var cap_dec := _cap_decel_base
+	if chasing:
+		cap_dec = maxf(cap_dec, float(_car.get("brake_decel")) * 0.9)   # وقت السرعة العالية: نبطّأ بنفس قوة الفرملة اللي الخطة محسوبة عليها
+	_car.set("bot_cap_decel", maxf(30.0, cap_dec) if _emerg_t > 0.0 else cap_dec)
 	if _scrape_t > 0.5:
 		_v_target = minf(_v_target, maxf(speed * 0.8, 9.0))
 
@@ -731,7 +924,7 @@ func _plan_drift(delta: float) -> void:
 
 	if _drift_state == 0:
 		_drift_lane_goal = 0.0
-		if skill <= 0.0 or _drift_cool > 0.0 or _mistake_slow or speed < dmin + 4.0 or _scrape_t > 0.4 or _atk >= 2:
+		if skill <= 0.0 or _drift_cool > 0.0 or _mistake_slow or speed < dmin + 4.0 or _scrape_t > 0.4 or _atk >= 2 or speed > float(_car.get("max_speed")) * 1.1:
 			return
 		var cj := -1
 		for j in range(_idx, _idx + int(46.0 / LINE_STEP)):
@@ -828,10 +1021,11 @@ func _update_attack(delta: float) -> void:
 	rel.y = 0.0
 	var ahead := rel.dot(tan_i)
 	var lat := rel.dot(right)
-	var d := ahead if _gap < 25.0 else _gap              # بعيد: مسافة المسار، قريب: المسافة الفعلية
+	var d := ahead if absf(_gap) < 25.0 else _gap        # بعيد: مسافة المسار على المضمار كله، قريب: المسافة الفعلية
 
-	var pvel: Vector3 = _player.get("velocity")
-	var pv := Vector3(pvel.x, 0.0, pvel.z).dot(tan_i)
+	# سرعة اللاعب على اتجاه مساره هو (مش اتجاه البوت). لو اللاعب بعيد في دورة تانية، اتجاه البوت كان بيدّي رقم غلط (صغير أو سالب)
+	# فالبوت كان يفتكر إن اللاعب بطيء ويبطّأ هو كمان
+	var pv := _p_speed
 	var cvel: Vector3 = _car.velocity
 	var my_v := Vector3(cvel.x, 0.0, cvel.z).dot(tan_i)
 
@@ -848,43 +1042,46 @@ func _update_attack(delta: float) -> void:
 
 	match _atk:
 		0:
-			if _atk_cool <= 0.0 and d > 3.5 and d < 400.0:
+			if _atk_cool <= 0.0 and d > 3.5:
 				_atk = 1
 				if debug_print:
-					print("[Bot] لحاق اللاعب: مسافة=", snappedf(d, 1.0))
+					print("[Bot] لحاق اللاعب: مسافة=", snappedf(d, 1.0), " سرعة مطلوبة=", snappedf(maxf(pv, 0.0) + (d + PASS_MARGIN) / PASS_TIME, 0.1))
 		1:
-			if d < -2.0 or d > 450.0:
+			if d < -2.0:
 				_atk = 0
 			elif ahead < 4.6 and d < 15.0 and absf(lat) < 4.0:
-				_atk = 2
+				# وصلنا ورا اللاعب: نسبقه فورا (مش بنستنى غلطة) على السرعة المحسوبة، من الجنب اللي فيه مساحة أكتر
+				_atk = 3
 				_atk_t = 0.0
-				_atk_choice = 1 if _rng.randf() < 0.5 else 2
-				_atk_delay = _rng.randf_range(0.5, 1.5)
+				var room_r1 := wall - p_lat
+				var room_l1 := wall + p_lat
+				_atk_side = 1 if room_r1 >= room_l1 else -1
 				if debug_print:
-					print("[Bot] وصل ورا اللاعب. القرار: ", "يسبقه" if _atk_choice == 1 else "يستنى")
+					print("[Bot] بيسبق اللاعب من ", "اليمين" if _atk_side > 0 else "اليسار")
 		2:
 			_atk_t += delta
+			# أي غلطة من اللاعب (فرملة، خبطة في جدار أو عربية، هبوط سرعة) = نسبقه فورا من غير تفكير
 			var hit := _p_decel > 8.0 or bool(_player.get("braking"))
 			if float(_player.get("_wall_time")) > 0.0:
 				hit = true
 			var bc = _player.get("_bump_cd")
 			if bc is Dictionary and not (bc as Dictionary).is_empty():
 				hit = true
+			# كمان لو اللاعب بطيء بوضوح عن سرعتنا القصوى (غلطة في دورة مثلا)
+			var top_v := float(_car.get("max_speed")) * (1.0 if full_speed else float(_lvl["top"]))
+			var slow := pv < top_v * 0.8 and my_v > pv + 4.0
 			if d < -2.0:
 				_atk = 0
 			elif ahead > 16.0:
 				_atk = 1
-			elif (_atk_choice == 1 and _atk_t >= _atk_delay) or (_atk_choice == 2 and hit):
+			elif hit or slow:
 				_atk = 3
 				_atk_t = 0.0
 				var room_r := wall - p_lat
 				var room_l := wall + p_lat
 				_atk_side = 1 if room_r >= room_l else -1
 				if debug_print:
-					print("[Bot] بيسبق اللاعب من ", "اليمين" if _atk_side > 0 else "اليسار", " سبب: ", "قرار" if _atk_choice == 1 else "اللاعب فرمل أو خبط")
-			elif _atk_choice == 2 and _atk_t > 12.0:
-				_atk_choice = 1 if _rng.randf() < 0.5 else 2
-				_atk_t = 0.0
+					print("[Bot] بيسبق اللاعب من ", "اليمين" if _atk_side > 0 else "اليسار", " سبب: ", "غلطة/فرملة" if hit else "اللاعب بطيء")
 		3:
 			_atk_t += delta
 			if ahead < -6.0 or _atk_t > 7.0:
@@ -894,15 +1091,29 @@ func _update_attack(delta: float) -> void:
 					print("[Bot] خلّص التخطي")
 
 	# سرعة اللحاق: بتتزود على قد المسافة، وبتساوي سرعة اللاعب لما نبقى على ضهره
+	# السرعة المطلوبة = سرعة اللاعب + (المسافة لحد اللاعب + هامش التخطي) / الزمن.
+	# مثال: اللاعب بسرعة 40 وبعيد 60 م: 40 + (60+6)/3 = 62 م/ث، وبيدعس عليها لحد ما يعدّيه
+	# بتتحدّث كل vreq_interval ثانية (نص ثانية)، وبين التحديثين بتثبت على آخر قيمة. وبتتحدّث فورا لما حالة اللحاق تتغيّر
+	_vreq_t -= delta
+	if _vreq_t <= 0.0 or _atk != _vreq_atk:
+		_vreq_t = vreq_interval
+		_vreq_atk = _atk
+		_atk_vreq = maxf(pv, 0.0) + (maxf(d, 0.0) + PASS_MARGIN) / PASS_TIME
+		if _atk == 3:
+			_atk_vreq = maxf(_atk_vreq, pv + 4.0)      # وهو بيسبق: لازم يفضل أسرع من اللاعب بفرق واضح لحد ما يعدّيه
+		if debug_print and _atk >= 1:
+			print("[Bot] سرعة مطلوبة للسبق=", snappedf(_atk_vreq, 0.1), " مسافة=", snappedf(d, 0.1), " سرعة اللاعب=", snappedf(pv, 0.1))
 	var want_gap := 4.2 if (_atk == 2 and _atk_choice == 2) else 3.1
 	if _atk == 1 or _atk == 2:
 		_atk_vdes = maxf(pv + clampf((d - want_gap) * 0.6, -5.0, 45.0), 5.0)
+		if _atk == 1:
+			_atk_vdes = _atk_vreq                              # بيدعس على السرعة المحسوبة لحد ما يوصل ويعدّي
 	if _atk == 3:
-		# أول ما نبدأ نتحرك جنب، بنفضل على نفس سرعته لحد ما نبعد جنبيا، وبعدين ندعس
-		if absf(lat) < 1.5 and ahead < 8.0:
-			_atk_vpass = pv
+		# التخطي: دعس على السرعة المحسوبة (على الأقل سرعتنا الحالية). لحظة الخروج جنب اللاعب بس بنهدّي شوية
+		if absf(lat) < 1.5 and ahead < 4.0:
+			_atk_vpass = maxf(my_v, pv + 6.0)
 		else:
-			_atk_vpass = maxf(my_v, pv + 14.0)
+			_atk_vpass = maxf(maxf(my_v, _atk_vreq), pv + 4.0)
 
 	# الحارة: ورا اللاعب بالظبط، أو جنبه وقت التخطي
 	var target := p_lat + (float(_atk_side) * 2.4 if _atk == 3 else 0.0)
@@ -1031,6 +1242,7 @@ func _update_rival(dt: float, pos: Vector3) -> void:
 	if _player == null or not is_instance_valid(_player):
 		_player = null
 		_player_idx = -1
+		_pl_last_idx = -1
 		for n in get_tree().get_nodes_in_group("race_car"):
 			if n != _car and n.get("is_bot") == false:
 				_player = n as Node3D
@@ -1056,10 +1268,19 @@ func _update_rival(dt: float, pos: Vector3) -> void:
 			best = _nearest_global(pp)
 		_player_idx = best
 
-	var d := _player_idx - _idx
-	if _closed:
-		d = posmod(d + _N / 2, _N) - _N / 2
-	_gap = float(d) * LINE_STEP
+	# التقدم التراكمي: البوت واللاعب كل واحد بيعدّ تقدمه على المضمار كله (بما فيه اللفات)،
+	# فالبوت دايما عارف اللاعب قدامه ولا ورا ضهره، حتى لو اللاعب سبقه بلفة أو بعيد جدا
+	if _bot_last_idx < 0:
+		_bot_prog = float(_idx)
+	else:
+		_bot_prog += float(_idx_delta(_bot_last_idx, _idx))
+	_bot_last_idx = _idx
+	if _pl_last_idx < 0:
+		_pl_prog = _bot_prog + float(_idx_delta(_idx, _player_idx))
+	else:
+		_pl_prog += float(_idx_delta(_pl_last_idx, _player_idx))
+	_pl_last_idx = _player_idx
+	_gap = (_pl_prog - _bot_prog) * LINE_STEP
 
 	var right_p := _T[_player_idx].cross(Vector3.UP)
 	var lat := (pp - _P[_player_idx]).dot(right_p)
@@ -1299,6 +1520,10 @@ func _snap_to_line() -> void:
 	_mistake_t = 0.0
 	_mistake_steer = 0.0
 	_mistake_slow = false
+	_wall_off = 0.0
+	_wall_goal = 0.0
+	_wall_hold = 0.0
+	_wall_block_v = 999.0
 
 
 # =====================================================
@@ -1309,13 +1534,38 @@ func _draw_debug() -> void:
 	im.clear_surfaces()
 	im.surface_begin(Mesh.PRIMITIVE_LINES)
 	var green := Color(0.2, 1.0, 0.3)
-	for k in range(0, 18):
+	# الخط الأخضر بيمتد على المسار لحد اللاعب: طوله هو نفسه المسافة (_gap) اللي البوت بيقيسها ويلحق بيها ويسبق على أساسها.
+	# لو اللاعب قدام: الخط بيطلع قدام لحد اللاعب. لو اللاعب ورا: الخط بيرجع لورا لحد اللاعب
+	var fwd_segs := 18
+	var back_segs := 0
+	if _player != null and _player_idx >= 0:
+		var need := int(ceil(absf(_gap) / (LINE_STEP * 2.0)))
+		if _gap >= 0.0:
+			fwd_segs = clampi(need, 18, 700)
+		else:
+			back_segs = clampi(need, 0, 700)
+	for k in range(0, fwd_segs):
 		var a := _P[_wrap(_idx + k * 2)] + Vector3.UP * 0.4
 		var b := _P[_wrap(_idx + k * 2 + 2)] + Vector3.UP * 0.4
 		im.surface_set_color(green)
 		im.surface_add_vertex(a)
 		im.surface_set_color(green)
 		im.surface_add_vertex(b)
+	for k in range(0, back_segs):
+		var a2 := _P[_wrap(_idx - k * 2)] + Vector3.UP * 0.4
+		var b2 := _P[_wrap(_idx - k * 2 - 2)] + Vector3.UP * 0.4
+		im.surface_set_color(green)
+		im.surface_add_vertex(a2)
+		im.surface_set_color(green)
+		im.surface_add_vertex(b2)
+	# علامة حمرا رأسية عند مكان اللاعب على الخط (مكانه اللي البوت شايفه)
+	if _player != null and _player_idx >= 0:
+		var pm := _P[_player_idx]
+		var red := Color(1.0, 0.15, 0.15)
+		im.surface_set_color(red)
+		im.surface_add_vertex(pm + Vector3.UP * 0.4)
+		im.surface_set_color(red)
+		im.surface_add_vertex(pm + Vector3.UP * 6.0)
 	var pos: Vector3 = _car.global_position
 	var yel := Color(1.0, 0.9, 0.1)
 	im.surface_set_color(yel)

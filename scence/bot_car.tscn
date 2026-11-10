@@ -1,9 +1,9 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://clovubmr7uk0t"]
 
 [ext_resource type="Script" uid="uid://cx3liwx40rsb1" path="res://script/car.gd" id="1_ew67k"]
-[ext_resource type="Script" path="res://script/bot_driver.gd" id="9_botai"]
 [ext_resource type="Texture2D" uid="uid://dmcji6mogho7n" path="res://asset/kenney_car-kit/Models/FBX format/Textures/colormap.png" id="1_jil0e"]
 [ext_resource type="Script" uid="uid://b1qdl0s4txp5i" path="res://script/drift_smoke.gd" id="4_ndol6"]
+[ext_resource type="Script" uid="uid://cgc3ebwd4ttg2" path="res://script/bot_driver.gd" id="9_botai"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_55e7p"]
 resource_name = "colormap"
@@ -181,7 +181,7 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_qgjw2")
 
-[node name="car" type="CharacterBody3D" unique_id=202158835 node_paths=PackedStringArray("body", "front_left_wheel", "front_right_wheel", "rear_left_wheel", "rear_right_wheel")]
+[node name="bot_var" type="CharacterBody3D" unique_id=202158835 node_paths=PackedStringArray("body", "front_left_wheel", "front_right_wheel", "rear_left_wheel", "rear_right_wheel")]
 script = ExtResource("1_ew67k")
 body = NodePath("race-future/race-future")
 front_left_wheel = NodePath("race-future/race-future/wheel-front-left")
@@ -189,9 +189,9 @@ front_right_wheel = NodePath("race-future/race-future/wheel-front-right")
 rear_left_wheel = NodePath("race-future/race-future/wheel-back-left")
 rear_right_wheel = NodePath("race-future/race-future/wheel-back-right")
 auto_start = false
-is_bot = true
 use_keyboard = false
 use_mouse = false
+is_bot = true
 
 [node name="race-future" type="Node3D" parent="." unique_id=1875515011]
 
@@ -223,5 +223,5 @@ car = NodePath("..")
 left_wheel = NodePath("../race-future/race-future/wheel-back-left")
 right_wheel = NodePath("../race-future/race-future/wheel-back-right")
 
-[node name="BotDriver" type="Node" parent="."]
+[node name="BotDriver" type="Node" parent="." unique_id=705953990]
 script = ExtResource("9_botai")

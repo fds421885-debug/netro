@@ -438,6 +438,9 @@ func _generate_track() -> void:
 	if create_centerline:
 		stats["centerline_points"] = _build_centerline(generated, pieces, joints)
 
+	# 3d) بيانات الحواف الخارجية لأدوات تانية (مثلا المدرجات TrackGrandstands)
+	_export_edges_meta(generated, pieces, all_parts)
+
 	# 4) نهايات مقطوعة بدون أي قطعة تكملها
 	if block_dead_ends and create_side_walls:
 		for p in pieces:
@@ -1967,6 +1970,40 @@ func _find_next_cap(cout: Dictionary, pieces: Array, visited: Dictionary, closin
 			best_d = d
 
 	return best
+
+
+# يحفظ الجدران الخارجية (كل القطع) + عينات من حدود الطريق داخل عقدة TrackOuterEdges،
+# عشان أداة المدرجات تقدر تقرأها (نفس فكرة TrackCenterline)
+func _export_edges_meta(parent: Node3D, pieces: Array, parts: Array) -> void:
+
+	var out_parts: Array = []
+
+	for part in parts:
+		var d := part as Dictionary
+		out_parts.append({
+			"pts": d["pts"],
+			"outs": d["outs"],
+			"closed": bool(d.get("closed", false)),
+		})
+
+	var samples := PackedVector3Array()
+
+	for p in pieces:
+		for e in (p as Piece).edges:
+			var a: Vector3 = e[0]
+			var b: Vector3 = e[1]
+			var n := maxi(int(a.distance_to(b) / 2.0), 1)
+
+			for i in range(n + 1):
+				samples.append(a.lerp(b, float(i) / float(n)))
+
+	var node := Node3D.new()
+	node.name = "TrackOuterEdges"
+	node.set_meta(META_GENERATED, true)
+	node.set_meta("parts", out_parts)
+	node.set_meta("road_samples", samples)
+	parent.add_child(node)
+	node.add_to_group("track_outer_edges")
 
 
 func _build_centerline(parent: Node3D, pieces: Array, joints: Array) -> int:
