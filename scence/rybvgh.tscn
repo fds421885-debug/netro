@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://clovubmr7uk0t" path="res://scence/bot_car.tscn" id="9_ujn7m"]
 [ext_resource type="Script" uid="uid://y8uykyi5l113" path="res://script/track_grandstands.gd" id="10_goc28"]
 [ext_resource type="Script" uid="uid://dvuadjsgqoxmq" path="res://script/track_maps.gd" id="11_wlg10"]
+[ext_resource type="Script" uid="uid://crq8bfjrphjyb" path="res://script/race_hud.gd" id="12_18xr2"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_18xr2"]
 cull_mode = 2
@@ -173003,34 +173004,6 @@ bot_difficulty = 4
 bot_debug_draw = true
 cars_collide = true
 
-[node name="car5" parent="." unique_id=881346804 instance=ExtResource("9_ujn7m")]
-transform = Transform3D(0.13494816, 0, 0.99085265, 0, 1, 0, -0.99085265, 0, 0.13494816, -18.387281, 6.6227865, 69.9767)
-auto_start = true
-max_speed = 50.0
-max_reverse_speed = 50.0
-acceleration = 50.0
-brake_decel = 50.0
-reverse_accel = 50.0
-stop_pause = 50.0
-long_response = 50.0
-bot_difficulty = 4
-bot_debug_draw = true
-cars_collide = true
-
-[node name="car6" parent="." unique_id=1933085409 instance=ExtResource("9_ujn7m")]
-transform = Transform3D(0.13494816, 0, 0.99085265, 0, 1, 0, -0.99085265, 0, 0.13494816, -54.157406, 6.6227865, 62.630924)
-auto_start = true
-max_speed = 50.0
-max_reverse_speed = 50.0
-acceleration = 50.0
-brake_decel = 50.0
-reverse_accel = 50.0
-stop_pause = 50.0
-long_response = 50.0
-bot_difficulty = 4
-bot_debug_draw = true
-cars_collide = true
-
 [node name="TrackGrandstands" type="Node3D" parent="." unique_id=928874266 node_paths=PackedStringArray("track_generator")]
 script = ExtResource("10_goc28")
 track_generator = NodePath(".")
@@ -173321,3 +173294,6 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -32.000004, 0.8, 67.2)
 
 [node name="StartGrid_8" type="Marker3D" parent="TrackMaps/_MAP_GENERATED/StartPoints" unique_id=587530375]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -32.000004, 0.8, 72.8)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=951267797]
+script = ExtResource("12_18xr2")
